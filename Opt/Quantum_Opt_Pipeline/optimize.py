@@ -109,6 +109,12 @@ def main() -> None:
         default=True,
         help="Include readout connection pad in transmon design (default: True)",
     )
+    parser.add_argument(
+        "--extended-params",
+        action="store_true",
+        default=False,
+        help="Optimize over extended 10-parameter physical relationship graph (pad, junction, chip thickness, pocket, and readout coupler)",
+    )
     args = parser.parse_args()
 
     from show_metrics import print_metrics
@@ -140,6 +146,7 @@ def main() -> None:
             use_palace=args.use_palace,
             palace_elites=args.palace_elites,
             include_readout_pad=args.include_readout_pad,
+            extended_params=args.extended_params,
         )
         result = design._optimization_result
     else:
@@ -159,6 +166,7 @@ def main() -> None:
             train_surrogate=args.train_surrogate,
             use_palace=args.use_palace,
             palace_elites=args.palace_elites,
+            extended_params=args.extended_params,
         )
 
     print("\n")

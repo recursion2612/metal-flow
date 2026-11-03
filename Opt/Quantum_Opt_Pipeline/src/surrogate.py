@@ -80,10 +80,35 @@ class MeshGraphNet(_PhysicsNeMoModule):
         edge_src = []
         edge_dst = []
         n_nodes = n_features
-        for i in range(n_nodes):
-            j = (i + 1) % n_nodes
-            edge_src.extend([i, j])
-            edge_dst.extend([j, i])
+        if n_nodes == 10:
+            # Domain-specific physical electromagnetic relationship graph across 10 quantum chip parameters:
+            # 0: pad_width, 1: pad_height, 2: pad_gap, 3: lj, 4: chip_thickness,
+            # 5: pocket_width, 6: pocket_height, 7: resonator_width, 8: resonator_height, 9: resonator_gap
+            physical_edges = [
+                # 1. Transmon pad internal area & junction
+                (0, 1), (0, 3), (1, 3),
+                # 2. Transmon pad to ground pocket gap
+                (0, 2), (1, 2),
+                # 3. Substrate thickness to conducting pads & pocket
+                (4, 0), (4, 1), (4, 5), (4, 6), (4, 7), (4, 8),
+                # 4. Pocket enclosure cavity bounds
+                (5, 6), (5, 0), (6, 1), (5, 2), (6, 2),
+                # 5. Readout resonator coupler pad geometry & fringe
+                (7, 8), (7, 9), (8, 9),
+                # 6. Readout coupler to transmon inter-pad capacitive coupling (C_readout)
+                (7, 0), (8, 1), (9, 2),
+                # 7. Readout coupler to pocket cavity clearance
+                (7, 5), (8, 6),
+            ]
+            for u, v in physical_edges:
+                edge_src.extend([u, v])
+                edge_dst.extend([v, u])
+        else:
+            # Bidirectional ring topology for generic feature counts (e.g. 4 features)
+            for i in range(n_nodes):
+                j = (i + 1) % n_nodes
+                edge_src.extend([i, j])
+                edge_dst.extend([j, i])
         edge_index = torch.tensor([edge_src, edge_dst], dtype=torch.long, device=x.device)
         return graph_x, edge_index
 
@@ -297,14 +322,29 @@ class PhysicsNeMoSurrogate:
         """Restore valid Palace samples before the first prediction."""
         try:
             df = pd.read_csv(self.data_log_path)
-            expected_columns = [f"param_{i}" for i in range(self.n_features)] + ["Ej_MHz", "Ec_MHz"]
-            if list(df.columns) != expected_columns:
-                raise ValueError(f"expected columns {expected_columns}, got {list(df.columns)}")
-            values = df.to_numpy(dtype=np.float64)
-            values = values[np.all(np.isfinite(values), axis=1)]
-            if values.size:
-                self.X_train = values[:, :self.n_features]
-                self.Y_train = values[:, self.n_features:]
+            param_cols = [c for c in df.columns if c.startswith("param_")]
+            n_data_features = len(param_cols)
+            if "Ej_MHz" not in df.columns or "Ec_MHz" not in df.columns:
+                raise ValueError(f"Missing Ej_MHz or Ec_MHz in {self.data_log_path}")
+
+            values_x = df[param_cols].to_numpy(dtype=np.float64)
+            values_y = df[["Ej_MHz", "Ec_MHz"]].to_numpy(dtype=np.float64)
+
+            # Adapt 4-parameter legacy dataset to 10-parameter extended model by padding nominal fixed values
+            if n_data_features == 4 and self.n_features == 10:
+                # Nominal fixed parameters used during initial 500-sample generation:
+                # chip_thickness: 750 um, pocket_width: 1200 um, pocket_height: 650 um,
+                # resonator_width: 125 um, resonator_height: 30 um, resonator_gap: 15 um
+                nominals = np.array([750.0, 1200.0, 650.0, 125.0, 30.0, 15.0], dtype=np.float64)
+                padded_x = np.tile(nominals, (len(values_x), 1))
+                values_x = np.column_stack([values_x, padded_x])
+            elif n_data_features != self.n_features:
+                raise ValueError(f"expected {self.n_features} parameter columns, found {n_data_features} in {self.data_log_path}")
+
+            valid_mask = np.all(np.isfinite(values_x), axis=1) & np.all(np.isfinite(values_y), axis=1)
+            if np.any(valid_mask):
+                self.X_train = values_x[valid_mask]
+                self.Y_train = values_y[valid_mask]
         except (OSError, ValueError, TypeError) as exc:
             raise RuntimeError(f"Unable to load surrogate data from {self.data_log_path}: {exc}") from exc
 

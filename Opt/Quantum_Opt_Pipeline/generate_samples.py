@@ -157,6 +157,12 @@ def main() -> None:
         help="Disable reuse of previously simulated samples (force resimulation)",
     )
     parser.add_argument(
+        "--sample-pool",
+        action="store_true",
+        default=False,
+        help="Subsample N samples directly from the loaded verified sample pool if available",
+    )
+    parser.add_argument(
         "--keep-visualization",
         action="store_true",
         help="Keep Palace Paraview and diagnostic image files",
@@ -235,32 +241,39 @@ def main() -> None:
             parser.error("--samples must be at least 16 with boundary points enabled")
         samples[:len(corners)] = corners
 
-    for index, sample in enumerate(samples):
-        reused = False
-        if args.reuse_existing_samples and surrogate.X_train.size:
-            bounds_range = BOUNDS[:, 1] - BOUNDS[:, 0]
-            norm_existing = (surrogate.X_train - BOUNDS[:, 0]) / bounds_range
-            norm_cand = (sample - BOUNDS[:, 0]) / bounds_range
-            dists = np.max(np.abs(norm_existing - norm_cand), axis=1)
-            closest_idx = int(np.argmin(dists))
-            if dists[closest_idx] < 1e-3:
-                ej_mhz, ec_mhz = surrogate.Y_train[closest_idx]
-                print(
-                    f"Sample {index + 1}/{args.samples} (REUSED): "
-                    f"Ej={ej_mhz:.3f} MHz, Ec={ec_mhz:.3f} MHz (matched sample #{closest_idx})"
-                )
-                reused = True
+    if args.sample_pool and len(surrogate.X_train) >= args.samples:
+        # Uniformly subsample N verified samples directly from the loaded pool
+        subsample_indices = np.round(np.linspace(0, len(surrogate.X_train) - 1, args.samples)).astype(int)
+        surrogate.X_train = surrogate.X_train[subsample_indices]
+        surrogate.Y_train = surrogate.Y_train[subsample_indices]
+        print(f"Sample pool subsampled: {len(surrogate.X_train)} verified Palace samples ready.")
+    else:
+        for index, sample in enumerate(samples):
+            reused = False
+            if args.reuse_existing_samples and surrogate.X_train.size:
+                bounds_range = BOUNDS[:, 1] - BOUNDS[:, 0]
+                norm_existing = (surrogate.X_train - BOUNDS[:, 0]) / bounds_range
+                norm_cand = (sample - BOUNDS[:, 0]) / bounds_range
+                dists = np.max(np.abs(norm_existing - norm_cand), axis=1)
+                closest_idx = int(np.argmin(dists))
+                if dists[closest_idx] < 1e-3:
+                    ej_mhz, ec_mhz = surrogate.Y_train[closest_idx]
+                    print(
+                        f"Sample {index + 1}/{args.samples} (REUSED): "
+                        f"Ej={ej_mhz:.3f} MHz, Ec={ec_mhz:.3f} MHz (matched sample #{closest_idx})"
+                    )
+                    reused = True
 
-        if not reused:
-            run_name = f"sample_{next_sample_index:04d}"
-            next_sample_index += 1
-            update_qiskit_geometry(design, sample, PARAM_NAMES)
-            ej_mhz, ec_mhz = evaluator.evaluate(design, sample, run_name)
-            surrogate.log_and_append_sample(sample, [ej_mhz, ec_mhz])
-            print(
-                f"Sample {index + 1}/{args.samples} (SIMULATED): "
-                f"Ej={ej_mhz:.3f} MHz, Ec={ec_mhz:.3f} MHz"
-            )
+            if not reused:
+                run_name = f"sample_{next_sample_index:04d}"
+                next_sample_index += 1
+                update_qiskit_geometry(design, sample, PARAM_NAMES)
+                ej_sim, ec_sim = evaluator.evaluate(design, sample, run_name)
+                surrogate.log_and_append_sample(sample, [float(ej_sim), float(ec_sim)])
+                print(
+                    f"Sample {index + 1}/{args.samples} (SIMULATED): "
+                    f"Ej={float(ej_sim):.3f} MHz, Ec={float(ec_sim):.3f} MHz"
+                )
 
     # Consolidate and deduplicate all active training data to disk
     surrogate.save_training_data(data_log)

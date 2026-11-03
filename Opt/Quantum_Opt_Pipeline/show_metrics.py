@@ -134,15 +134,31 @@ def print_metrics(data: dict, title: str = "QUANTUM CHIP OPTIMIZATION PERFORMANC
     print("├" + "─" * 40 + "┼" + "─" * 25 + "┼" + "─" * 27 + "┤")
     
     for name, val in params.items():
-        if "pad_width" in name:
-            print(f"│ Transmon Pad Width (w_pad)             │ {val:10.2f} um         │ 300.0 - 600.0 um          │")
-        elif "pad_height" in name:
-            print(f"│ Transmon Pad Height (h_pad)            │ {val:10.2f} um         │  20.0 -  80.0 um          │")
-        elif "pad_gap" in name or "pocket_gap" in name:
-            print(f"│ Pocket Etch Gap (g_gap)                │ {val:10.2f} um         │  10.0 -  40.0 um          │")
-        elif "lj" in name.lower():
+        name_lower = name.lower()
+        if "pocket_width" in name_lower:
+            print(f"│ Ground Pocket Width (w_pocket)         │ {val:10.2f} um         │ 1000.0 - 1600.0 um        │")
+        elif "pocket_height" in name_lower:
+            print(f"│ Ground Pocket Height (h_pocket)        │ {val:10.2f} um         │  500.0 -  900.0 um        │")
+        elif "readout" in name_lower or "resonator" in name_lower:
+            if "width" in name_lower:
+                print(f"│ Readout Coupler Width (w_res)          │ {val:10.2f} um         │   80.0 -  200.0 um        │")
+            elif "height" in name_lower:
+                print(f"│ Readout Coupler Height (h_res)         │ {val:10.2f} um         │   20.0 -   60.0 um        │")
+            elif "gap" in name_lower:
+                print(f"│ Readout Coupler Gap (g_res)            │ {val:10.2f} um         │   10.0 -   30.0 um        │")
+        elif "chip" in name_lower or "size_z" in name_lower or "thickness" in name_lower:
+            print(f"│ Substrate Thickness (t_chip)           │ {abs(val):10.2f} um         │  350.0 -  750.0 um        │")
+        elif "pad_width" in name_lower:
+            print(f"│ Transmon Pad Width (w_pad)             │ {val:10.2f} um         │  300.0 -  600.0 um        │")
+        elif "pad_height" in name_lower:
+            print(f"│ Transmon Pad Height (h_pad)            │ {val:10.2f} um         │   20.0 -   80.0 um        │")
+        elif "pad_gap" in name_lower or "pocket_gap" in name_lower:
+            print(f"│ Pocket Etch Gap (g_gap)                │ {val:10.2f} um         │   10.0 -   40.0 um        │")
+        elif "lj" in name_lower:
             lj_nh = val * 1e9 if val < 1e-3 else val
-            print(f"│ Josephson Inductance (Lj)              │ {lj_nh:10.3f} nH         │   6.0 -  14.0 nH          │")
+            print(f"│ Josephson Inductance (Lj)              │ {lj_nh:10.3f} nH         │    6.0 -   14.0 nH        │")
+        else:
+            print(f"│ {name:<38} │ {val:10.2f}            │         --                │")
     
     print("├" + "─" * (width - 2) + "┤")
     

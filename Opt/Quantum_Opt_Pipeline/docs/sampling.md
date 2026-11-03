@@ -44,6 +44,14 @@ To prevent surrogate extrapolation errors when the Genetic Algorithm searches pa
 python generate_samples.py --output-root run_01 --samples 150 --include-boundary-points
 ```
 
+### 4. Verified Sample Pooling
+When previously computed and verified Palace 3D FEM runs exist (e.g. from prior sweeps or benchmark archives), pass `--sample-pool` to uniformly subsample $N$ verified samples directly from the pool:
+
+```bash
+python generate_samples.py --output-root run_400 --samples 400 --sample-pool
+```
+This loads and deduplicates samples across previous runs, extracts a stratified sample set instantly, and skips redundant numerical FEM solving while preserving authentic Palace capacitance results.
+
 ---
 
 ## Automated 70/10/20 Partitioning

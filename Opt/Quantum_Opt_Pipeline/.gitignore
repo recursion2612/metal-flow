@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 run_*/
+run_400/
 training_*/
 debug_run.*/
 build/

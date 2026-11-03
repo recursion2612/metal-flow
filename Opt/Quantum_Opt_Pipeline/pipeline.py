@@ -18,6 +18,47 @@ from src.genetic_algorithm import compute_cost, produce_next_generation
 from src.cad import SqdmetalCapacitanceRunner
 
 
+DEFAULT_PARAM_NAMES = [
+    "Q1.pad_width",       # Targets design.components['Q1'].options['pad_width']
+    "Q1.pad_height",      # Targets design.components['Q1'].options['pad_height']
+    "Q1.pad_gap",         # Targets design.components['Q1'].options['pad_gap']
+    "lj"                  # Circuit parameter (Josephson Inductance)
+]
+
+DEFAULT_BOUNDS = np.array([
+    [300.0, 600.0],    # Q1.pad_width (um)
+    [20.0, 80.0],      # Q1.pad_height (um)
+    [10.0, 40.0],      # Q1.pad_gap (um)
+    [6.0e-9, 14.0e-9]  # lj (H)
+])
+
+EXTENDED_PARAM_NAMES = [
+    "Q1.pad_width",                          # Transmon pad width
+    "Q1.pad_height",                         # Transmon pad height
+    "Q1.pad_gap",                            # Transmon pad gap to ground
+    "lj",                                    # Josephson Inductance
+    "chip.size_z",                           # Substrate / chip thickness
+    "Q1.pocket_width",                       # Ground pocket enclosure width
+    "Q1.pocket_height",                      # Ground pocket enclosure height
+    "Q1.connection_pads.readout.pad_width",  # Resonator coupler pad width
+    "Q1.connection_pads.readout.pad_height", # Resonator coupler pad height
+    "Q1.connection_pads.readout.pad_gap",    # Resonator coupler pad gap
+]
+
+EXTENDED_BOUNDS = np.array([
+    [300.0, 600.0],       # Q1.pad_width (um)
+    [20.0, 80.0],         # Q1.pad_height (um)
+    [10.0, 40.0],         # Q1.pad_gap (um)
+    [6.0e-9, 14.0e-9],    # lj (H)
+    [350.0, 750.0],       # chip thickness (um)
+    [1000.0, 1600.0],     # pocket_width (um)
+    [500.0, 900.0],       # pocket_height (um)
+    [80.0, 200.0],        # resonator coupler pad_width (um)
+    [20.0, 60.0],         # resonator coupler pad_height (um)
+    [10.0, 30.0],         # resonator coupler pad_gap (um)
+])
+
+
 def run_pipeline(
     design,
     output_root: str = ".",
@@ -37,23 +78,18 @@ def run_pipeline(
     min_ratio: float = 40.0,
     max_ratio: float = float("inf"),
     inverse_meta: dict[str, Any] | None = None,
+    param_names: list[str] | None = None,
+    bounds: np.ndarray | None = None,
+    extended_params: bool = False,
 ):
     # -------------------------------------------------------------------------
     # 1. Parameter Names & Boundary Limits
     # -------------------------------------------------------------------------
-    param_names = [
-        "Q1.pad_width",       # Targets design.components['Q1'].options['pad_width']
-        "Q1.pad_height",      # Targets design.components['Q1'].options['pad_height']
-        "Q1.pad_gap",         # Targets design.components['Q1'].options['pad_gap']
-        "lj"                  # Circuit parameter (Josephson Inductance)
-    ]
+    if param_names is None:
+        param_names = list(EXTENDED_PARAM_NAMES if extended_params else DEFAULT_PARAM_NAMES)
 
-    bounds = np.array([
-        [300.0, 600.0],    # Q1.pad_width (um)
-        [20.0, 80.0],      # Q1.pad_height (um)
-        [10.0, 40.0],      # Q1.pad_gap (um)
-        [6.0e-9, 14.0e-9]  # lj (H)
-    ])
+    if bounds is None:
+        bounds = np.array(EXTENDED_BOUNDS if extended_params else DEFAULT_BOUNDS)
 
     uncertainty_threshold = 1.5
     mutation_rate = 1.0 / len(bounds)

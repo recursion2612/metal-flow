@@ -130,14 +130,39 @@ def update_qiskit_geometry(
 
     param_dict = dict(zip(param_keys, params))
 
-    for key, value in param_dict.items():
+    for raw_key, value in param_dict.items():
+        key = raw_key.strip()
         # Skip circuit/lumped parameters
         if key.lower() in ["lj", "l_j", "inductance"]:
             continue
 
+        # Handle chip/substrate thickness
+        if key.lower() in ["chip_thickness", "chip.thickness", "chip.size_z", "substrate_thickness"]:
+            if hasattr(design, "chips") and "main" in design.chips:
+                val_flt = abs(float(value))
+                design.chips.main.size["size_z"] = f"-{val_flt:.4f}{default_unit}"
+            continue
+
+        # Map convenient shorthand aliases to full Qiskit Metal component paths
+        key_mapping = {
+            "pad_width": "Q1.pad_width",
+            "pad_height": "Q1.pad_height",
+            "pad_gap": "Q1.pad_gap",
+            "pocket_width": "Q1.pocket_width",
+            "pocket_height": "Q1.pocket_height",
+            "resonator_width": "Q1.connection_pads.readout.pad_width",
+            "resonator_height": "Q1.connection_pads.readout.pad_height",
+            "resonator_gap": "Q1.connection_pads.readout.pad_gap",
+            "readout_width": "Q1.connection_pads.readout.pad_width",
+            "readout_height": "Q1.connection_pads.readout.pad_height",
+            "readout_gap": "Q1.connection_pads.readout.pad_gap",
+        }
+        if key in key_mapping:
+            key = key_mapping[key]
+
         if "." not in key:
             raise ValueError(
-                f"Parameter key '{key}' must use dot notation: '<component_name>.<option_name>'"
+                f"Parameter key '{raw_key}' must use dot notation: '<component_name>.<option_name>'"
             )
 
         parts = key.split(".")

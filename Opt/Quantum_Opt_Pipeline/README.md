@@ -13,7 +13,7 @@ A hybrid CAD and machine learning framework for superconducting transmon qubit d
 
 ## Design Space & Target Objectives
 
-The optimizer navigates a 4-dimensional geometric and circuit parameter space to match user-defined Hamiltonian energy levels or inverse cQED targets ($f_q \in [4, 6]\text{ GHz}$):
+The optimizer navigates a 4-dimensional geometric and circuit parameter space (or an extended 10-dimensional spatial relationship graph) to match user-defined Hamiltonian energy levels or inverse cQED targets ($f_q \in [4, 6]\text{ GHz}$):
 
 | Parameter Key | Component | Description | Search Range | Physical Unit |
 | :--- | :--- | :--- | :---: | :---: |
@@ -21,6 +21,12 @@ The optimizer navigates a 4-dimensional geometric and circuit parameter space to
 | `Q1.pad_height` | Transmon | Capacitor pad height | 20.0 to 80.0 | µm |
 | `Q1.pad_gap` | Pocket | Gap between pad and ground plane | 10.0 to 40.0 | µm |
 | `lj` | Junction | Josephson junction linear inductance | 6.0 to 14.0 | nH |
+
+**Extended 10-Parameter Electromagnetic Graph (`--extended-params`)**:
+When enabled, the GNN spatial graph incorporates:
+- Substrate chip thickness (`chip.size_z` $\in [300, 1000]\,\mu\text{m}$)
+- Ground pocket cavity margins (`pocket_width` $\in [800, 2000]\,\mu\text{m}$, `pocket_height` $\in [500, 1200]\,\mu\text{m}$)
+- Readout coupler geometry (`readout_width` $\in [50, 300]\,\mu\text{m}$, `readout_height` $\in [15, 60]\,\mu\text{m}$, `readout_gap` $\in [5, 30]\,\mu\text{m}$)
 
 **Optimization Targets & Inversion Modes**:
 - **Direct Hamiltonian Targets**: Josephson energy ($E_j$) and charging energy ($E_c$).
@@ -215,9 +221,11 @@ python -m pytest -q
 | | `--population` | `100` | Number of candidate designs per GA generation |
 | | `--generations` | `20` | Maximum budget of variable generations to evolve |
 | | `--target-tolerance` | `0.05` | Early stopping tolerance (stops when within 5% of target params) |
+| | `--extended-params` | `False` | Optimize over 10-parameter chip, pocket, and resonator graph |
 | | `--use-palace` | `False` | Run full-wave Palace validation solve on winning candidate |
 | `show_metrics.py` | `--result` | `optimization_result.json` | Path to optimization result JSON file to display |
 | `generate_samples.py` | `--samples` | `10` | Number of parametric samples to generate via LHS |
+| | `--sample-pool` | `False` | Subsample N verified samples directly from existing simulation pool |
 | | `--include-boundary-points` | `False` | Pin $2^4=16$ boundary corner points to prevent extrapolation |
 | | `--palace-bin` | system | Path to AWS Palace executable binary |
 | `train_surrogate.py` | `--epochs` | `2000` | Maximum number of training epochs |
@@ -233,6 +241,7 @@ Detailed operational guides, mathematical formulations, and reference manuals ar
 
 | Document | Topic | Description |
 | :--- | :--- | :--- |
+| **[Validation & Benchmark Report](VALIDATION_REPORT.md)** | Model Verification | 400-sample pass metrics ($100\%$ $E_j$, $96.2\%$ $E_c$ accuracy) and live 3D Palace FEM validation on arbitrary chips. |
 | **[Quick Start Guide](docs/quickstart.md)** | Step-by-Step | Complete end-to-end tutorial with detailed phase expectations and outputs. |
 | **[Environment Setup](docs/setup.md)** | Setup & Dependencies | Docker build & run commands, native virtualenv, and lean dependency profile. |
 | **[MPI Resource Policy](docs/mpi_policy.md)** | Resource Management | $\lceil 0.90 \times \text{cores} \rceil$ allocation reserving 10% for OS background tasks. |
