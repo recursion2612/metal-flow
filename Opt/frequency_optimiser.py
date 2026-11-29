@@ -1,5 +1,8 @@
 import math
-from qiskit_metal import view
+try:
+    from qiskit_metal import view
+except ImportError:
+    view = None
 
 import numpy as np
 import pandas as pd
@@ -114,8 +117,9 @@ def update_resonator_width(
     )
 
     print(f"    Verified  : {actual_width}")
-    view(design).savefig(
-        f"xmonPad_{component_name}_width_{width_string}.png",)
+    if view is not None:
+        view(design).savefig(
+            f"xmonPad_{component_name}_width_{width_string}.png",)
 
     return width_m
 
@@ -2279,3 +2283,37 @@ def print_optimization_summary(
         f"Converged       : "
         f"{result['converged']}"
     )
+
+
+# ============================================================
+# COMPATIBILITY ALIASES & UTILITIES
+# ============================================================
+
+def compare_frequencies_with_target(result):
+    """
+    Extract per-iteration frequency and width metrics compared against target.
+    """
+    target = result.get("target_frequency", 0.0)
+    comparison = []
+    widths = result.get("sampled_widths", [])
+    freqs = result.get("sampled_frequencies", [])
+    for idx, (w, f) in enumerate(zip(widths, freqs), start=1):
+        err = abs(f - target)
+        err_pct = (err / target * 100.0) if target else 0.0
+        comparison.append({
+            "iteration": idx,
+            "width_m": float(w),
+            "width_um": float(w * 1e6),
+            "simulated_freq_hz": float(f),
+            "simulated_freq_ghz": float(f / 1e9),
+            "target_freq_ghz": float(target / 1e9) if target else 0.0,
+            "error_hz": float(err),
+            "error_percent": float(err_pct),
+        })
+    return comparison
+
+
+optimize_cpw_width = optimize_resonator_width
+plot_optimization_results = plot_optimization
+print_iteration_table = print_palace_samples
+

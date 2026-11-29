@@ -84,6 +84,21 @@ python optimize.py \
     --show-metrics
 ```
 
+### Mode 4: Extended 10-Parameter Graph Optimization (`--extended-params`)
+
+Optimizes over the expanded 10-node physical electromagnetic graph, jointly adjusting transmon pads, pocket boundary margins, readout coupler dimensions, and dielectric substrate thickness:
+
+```bash
+python optimize.py \
+    --output-root optimization_run \
+    --model-checkpoint run_400/training_data/checkpoints/nemo_surrogate.mdlus \
+    --model-data-log run_400/training_data/train_samples.csv \
+    --extended-params \
+    --fq "4.5 GHz" \
+    --alpha "220 MHz" \
+    --show-metrics
+```
+
 ### High-Level Python API (`optimize_design`)
 
 The pipeline can also be called programmatically via Python:
@@ -102,6 +117,30 @@ print("Synthesized Geometry:", design["best_parameters"])
 print("Achieved Frequency:", design["achieved_cQED_metrics"]["fQ_GHz"], "GHz")
 print("Purcell Coherence T1:", design["achieved_cQED_metrics"]["purcell_T1_us"], "us")
 ```
+
+---
+
+## CLI Options Reference
+
+| Argument | Default | Description |
+| :--- | :---: | :--- |
+| `--output-root` | `run_01` | Destination directory for results and logs |
+| `--population` | `100` | Number of candidate designs per GA generation |
+| `--generations` | `20` | Maximum generation budget ceiling |
+| `--target-tolerance` | `0.05` | Relative error threshold (5%) for early convergence |
+| `--ej-target` | `20000.0` | Target Josephson energy $E_j$ in MHz (direct mode) |
+| `--ec-target` | `320.0` | Target charging energy $E_c$ in MHz (direct mode) |
+| `--use-palace` | `True` | Simulate best elites each generation with Palace and evaluate final winner |
+| `--no-palace` | `False` | Disable live Palace solves (surrogate scoring only) |
+| `--palace-elites` | `1` | Number of top candidates simulated with Palace per generation |
+| `--extended-params` | `False` | Optimize over 10-parameter electromagnetic relationship graph |
+| `--include-readout-pad` | `True` | Include readout coupler connection pad in layout |
+| `--fq` | `None` | Target qubit transition frequency (e.g., `'4.5 GHz'`) |
+| `--alpha` | `None` | Target anharmonicity (e.g., `'220 MHz'`) |
+| `--coupling-g` | `None` | Target coupling rate $g$ to readout/bus (e.g., `'15 MHz'`) |
+| `--selection-t1` | `>100us` | Minimum Purcell $T_1$ coherence filter |
+| `--selection-ratio` | `>50, <100` | Transmon $E_j/E_c$ ratio filter |
+| `--show-metrics` | `False` | Print formatted performance table upon completion |
 
 ---
 

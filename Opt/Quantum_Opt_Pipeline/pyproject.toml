@@ -26,9 +26,20 @@ test = ["pytest>=8"]
 cdac-generate-samples = "generate_samples:main"
 cdac-train-surrogate = "train_surrogate:main"
 cdac-optimize = "optimize:main"
+cdac-show-metrics = "show_metrics:main"
+cdac-validate-chips = "validate_arbitrary_chips:run_arbitrary_tests"
 
 [tool.setuptools]
-py-modules = ["pipeline", "optimize", "train_surrogate", "generate_samples"]
+py-modules = [
+    "pipeline",
+    "optimize",
+    "train_surrogate",
+    "generate_samples",
+    "show_metrics",
+    "validate_arbitrary_chips",
+    "visualize_design",
+    "recompute_samples",
+]
 
 [tool.setuptools.packages.find]
 include = ["src*"]

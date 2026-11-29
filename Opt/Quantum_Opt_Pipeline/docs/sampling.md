@@ -52,6 +52,9 @@ python generate_samples.py --output-root run_400 --samples 400 --sample-pool
 ```
 This loads and deduplicates samples across previous runs, extracts a stratified sample set instantly, and skips redundant numerical FEM solving while preserving authentic Palace capacitance results.
 
+### 5. Sample Reuse & Caching
+By default, `generate_samples.py` inspects standard directories (`run_*/`, `training_run/`, `results*.zip`) to discover existing simulation samples (`--auto-check-old-samples`, default `True`). If a sampled geometry matches a previously verified simulation within numerical tolerance, the result is reused directly without re-running the solver (`--reuse-existing-samples`, default `True`). Pass `--no-auto-check-old-samples` or `--no-reuse-existing-samples` to enforce fresh solves.
+
 ---
 
 ## Automated 70/10/20 Partitioning
@@ -103,3 +106,26 @@ The generator writes structured data under the designated output directory:
 ```
 
 Transient 3D Paraview field data (`.vtu`) is automatically pruned after capacitance extraction to conserve disk space. To retain visualization fields, pass `--keep-visualization`.
+
+---
+
+## CLI Arguments Reference
+
+| Flag | Default | Description |
+| :--- | :---: | :--- |
+| `--output-root` | `training_run` | Destination directory for sample files and partitions. |
+| `--samples` | `12` | Total number of parametric samples to generate. |
+| `--seed` | `None` | Random seed for deterministic LHS sampling (omitted = fresh entropy). |
+| `--training-percent` | `70.0` | Percentage allocated to training dataset. |
+| `--validation-percent` | `10.0` | Percentage allocated to validation dataset. |
+| `--test-percent` | `20.0` | Percentage allocated to independent holdout test dataset. |
+| `--include-boundary-points` | `False` | Pin $2^4=16$ boundary corner points to prevent extrapolation. |
+| `--sample-pool` | `False` | Subsample N verified samples directly from existing simulation pool. |
+| `--auto-check-old-samples` | `True` | Search standard directories for existing samples to reuse. |
+| `--no-auto-check-old-samples`| `False` | Disable automatic discovery of prior sample runs. |
+| `--reuse-existing-samples` | `True` | Reuse simulation results if a sampled geometry was already simulated. |
+| `--no-reuse-existing-samples`| `False` | Force re-simulation of all sampled points. |
+| `--include-old-samples` | `[]` | Explicit directory or CSV paths of prior sample runs to include. |
+| `--keep-visualization` | `False` | Retain 3D field meshes (`.vtu`) post-solve. |
+| `--mpi-procs` | auto | Number of OpenMPI processes for Palace (defaults to 90% CPU limit). |
+| `--palace-bin` | system | Path to AWS Palace executable binary. |

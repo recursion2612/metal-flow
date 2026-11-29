@@ -183,6 +183,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--result-json",
+        "--result",
         "-f",
         default=None,
         help="Path to optimization_result.json. If omitted, searches standard output folders.",

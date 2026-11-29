@@ -68,7 +68,7 @@ python train_surrogate.py \
 
 | Flag | Default | Description |
 | :--- | :---: | :--- |
-| `--data-log` | `active_learning_log.csv` | Input training CSV containing measured samples. |
+| `--data-log` | `active_learning_log.csv` | Input training CSV containing measured samples (supports multiple files). |
 | `--test-log` | `None` | Independent test CSV evaluated strictly post-training. |
 | `--checkpoint` | `nemo_surrogate.mdlus` | Destination path for trained model weights. |
 | `--epochs` | `2000` | Maximum number of training epochs. |
@@ -76,6 +76,11 @@ python train_surrogate.py \
 | `--validation-split` | `0.2` | Fraction reserved internally if evaluating a single CSV. |
 | `--accuracy-tolerance-percent`| `5.0` | Relative error tolerance threshold for accuracy score. |
 | `--evaluation-output` | `None` | JSON file destination for complete metric report. |
+| `--auto-check-old-samples` | `True` | Search standard directories for existing runs to merge into training. |
+| `--no-auto-check-old-samples`| `False` | Disable automatic search for older sample runs. |
+| `--include-old-samples` | `[]` | Additional directories or CSVs to merge into training dataset. |
+| `--consolidated-output` | `None` | Destination path to save the merged, deduplicated training dataset. |
+| `--test-output` | `None` | JSON destination for independent test partition evaluation report. |
 
 ---
 
