@@ -40,5 +40,5 @@ The system employs a surrogate-assisted active-learning loop combining **Piecewi
 
 ## Verification & Parity
 
-- **Full Parity with Project Notebooks**: The optimizer signature and usage align directly with [four_qubit_des&sim.ipynb](file:///Users/akhshatkampassi/Documents/CDAC/four_qubit_des&sim.ipynb).
+- **Full Parity with Project Notebooks**: The optimizer signature and usage align directly with [four_qubit_design_simulation.ipynb](../../notebooks/four_qubit_design_simulation.ipynb).
 - **Dual Naming Compatibility**: Added backward-compatible aliases (`optimize_cpw_width`, `plot_optimization_results`, `print_iteration_table`) ensuring seamless integration across legacy scripts.

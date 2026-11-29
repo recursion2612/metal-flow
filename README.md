@@ -6,8 +6,9 @@
 [![Surrogate](https://img.shields.io/badge/Surrogate-NVIDIA%20PhysicsNeMo-76B900.svg)](https://github.com/NVIDIA/physicsnemo)
 [![CAD](https://img.shields.io/badge/CAD-Qiskit%20Metal-6929C4.svg)](https://qiskit-community.github.io/qiskit-metal/)
 [![Tests](https://img.shields.io/badge/Tests-34%20Passing-brightgreen.svg)](Opt/Quantum_Opt_Pipeline/tests/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-A hybrid CAD, finite-element electromagnetic (FEM), and deep learning framework for superconducting quantum processor and transmon qubit design optimization. The repository integrates **Qiskit Metal** parameterization, **SQDMetal** + **AWS Palace** finite-element simulations, an **NVIDIA PhysicsNeMo** neural surrogate, a **real-valued Genetic Algorithm (GA)**, and an **inverse cQED design synthesis API**.
+An open-source active-learning and deep surrogate framework for automated superconducting quantum processor and transmon qubit design optimization. The repository integrates **Qiskit Metal** parameterization, **Gmsh** 3D conformal meshing, **AWS Palace** finite-element (FEM) electromagnetic simulations, an **NVIDIA PhysicsNeMo** graph neural surrogate, a **real-valued Genetic Algorithm (GA)**, and an **inverse cQED design synthesis API**.
 
 ---
 
@@ -15,144 +16,177 @@ A hybrid CAD, finite-element electromagnetic (FEM), and deep learning framework 
 
 ```mermaid
 flowchart TD
-    A["Parameter Bounds (4D Hypercube / 10D Graph)"] --> B["Latin Hypercube Sampling (LHS)"]
-    B --> C["Qiskit Metal Layout Generation"]
+    A["Design Space Bounds (4D Hypercube / 10D Graph)"] --> B["Latin Hypercube Sampling (LHS)"]
+    B --> C["Qiskit Metal Layout Construction"]
     C --> D["Gmsh 3D Mesh Generation (.msh)"]
     D --> E["AWS Palace Finite-Element Solve (MPI)"]
-    E --> F["Extract Maxwell Capacitance Matrix"]
-    F --> G["Automated 70/10/20 Dataset Split"]
+    E --> F["Maxwell Capacitance Matrix Extraction"]
+    F --> G["Stratified 70/10/20 Dataset Partitioning"]
     G --> H["Train PhysicsNeMo GNN Surrogate (Log-Scale)"]
     H --> I["Real-Valued Genetic Algorithm (GA)"]
-    I --> J["Optimal Transmon Geometry"]
+    I --> J["Synthesized Transmon Geometry"]
     I -.->|"--use-palace live validation"| E
+```
+
+---
+
+## Repository Structure
+
+The project is structured into modular components:
+
+```text
+metal-flow/
+├── Opt/
+│   ├── Quantum_Opt_Pipeline/    # Primary transmon optimization pipeline (GNN + GA)
+│   │   ├── generate_samples.py  # Parametric LHS sampling & Palace 3D FEM execution
+│   │   ├── train_surrogate.py   # PhysicsNeMo GNN training with early stopping
+│   │   ├── optimize.py          # Real-valued GA optimization & inverse design engine
+│   │   ├── show_metrics.py      # ASCII performance & cQED metrics report generator
+│   │   ├── pipeline.py          # Python programmatic orchestration API
+│   │   ├── src/                 # Core pipeline CAD, GNN, GA, and Palace modules
+│   │   ├── tests/               # Automated pytest unit and smoke test suite (34 tests)
+│   │   └── docs/                # Modular documentation guides and research paper
+│   ├── frequency_optimiser.py   # Fixed-mesh surrogate-assisted Brent optimizer (PCHIP)
+│   └── brentMinimizer.py        # Core 1D Brent root-finding minimization routines
+├── src/metal_flow/              # Core metal-flow circuit generation & analysis package
+├── notebooks/                   # Interactive Jupyter notebooks for qubit and chip design
+├── examples/                    # Standalone runnable demonstration and usage scripts
+├── docs/
+│   └── frequency_optimizer/     # Dedicated guides and references for frequency optimization
+├── data/
+│   └── cad/                     # Reference CAD and electromagnetic model archives
+├── tutorials/                   # Upstream Qiskit Metal rendering and quantization tutorials
+├── pyproject.toml               # Root Python project specification (uv workspace)
+└── README.md                    # Repository landing documentation
 ```
 
 ---
 
 ## Documentation Index
 
-Explore the complete documentation organized across the project:
+Explore the comprehensive operational manuals, mathematical derivations, and reference guides:
 
-### 🚀 Core Quantum Optimization Pipeline (`Opt/Quantum_Opt_Pipeline`)
+### 🚀 Transmon Optimization Pipeline (`Opt/Quantum_Opt_Pipeline`)
 
 | Document | Topic | Description |
 | :--- | :--- | :--- |
-| **[Pipeline Master Guide](Opt/Quantum_Opt_Pipeline/README.md)** | Overview & Cheatsheet | Comprehensive pipeline reference, design bounds, and complete CLI cheatsheet. |
-| **[Documentation Hub](Opt/Quantum_Opt_Pipeline/docs/README.md)** | Topic Index | Central documentation portal and index. |
+| **[Pipeline Guide](Opt/Quantum_Opt_Pipeline/README.md)** | Master Overview | Complete pipeline manual, parameter search bounds, and CLI cheatsheet. |
+| **[Documentation Hub](Opt/Quantum_Opt_Pipeline/docs/README.md)** | Topic Portal | Central documentation index and rapid navigation hub. |
 | **[Validation & Benchmark Report](Opt/Quantum_Opt_Pipeline/VALIDATION_REPORT.md)** | Accuracy & FEM Solves | 400-sample pass metrics ($100\%$ $E_j$, $96.2\%$ $E_c$ accuracy) and live 3D Palace validation on unseen chips. |
-| **[Quick Start Guide](Opt/Quantum_Opt_Pipeline/docs/quickstart.md)** | Step-by-Step | Complete end-to-end tutorial detailing expected outputs, logs, and artifacts at each step. |
-| **[Environment Setup](Opt/Quantum_Opt_Pipeline/docs/setup.md)** | Dependencies & Docker | Containerized Docker setup, native Python virtualenv, and lean dependency configuration. |
-| **[MPI Resource Policy](Opt/Quantum_Opt_Pipeline/docs/mpi_policy.md)** | Parallel Execution | Automated $\lceil 0.90 \times \text{cores} \rceil$ allocation reserving 10% for OS background tasks. |
-| **[Sample Generation](Opt/Quantum_Opt_Pipeline/docs/sampling.md)** | Design Exploration | Parameter bounds, Latin Hypercube Sampling, boundary corner coverage, and 70/10/20 splits. |
-| **[Surrogate Modeling](Opt/Quantum_Opt_Pipeline/docs/surrogate.md)** | GNN Architecture | PhysicsNeMo GNN architecture, 10-node physical electromagnetic graphs, and log-scale physics transforms. |
-| **[Genetic Optimization](Opt/Quantum_Opt_Pipeline/docs/optimization.md)** | Design Search | Real-valued GA engine, objective cost formulation, operators, inverse design, and Palace verification. |
-| **[Troubleshooting Guide](Opt/Quantum_Opt_Pipeline/docs/troubleshooting.md)** | Diagnostics & FAQ | Solutions for missing binaries, solver divergence, and runtime memory optimization. |
-| **[Research Roadmap](Opt/Quantum_Opt_Pipeline/docs/roadmap.md)** | Future Milestones | 3D unstructured mesh GNNs with Gmsh tetrahedral cell adjacency and PINN PDE loss functions. |
-| **[Research Paper](Opt/Quantum_Opt_Pipeline/docs/RESEARCH_PAPER.md)** | Academic Paper | Full research paper on accelerated transmon optimization via physics-informed active learning. |
+| **[Quick Start Tutorial](Opt/Quantum_Opt_Pipeline/docs/quickstart.md)** | Step-by-Step | Complete end-to-end tutorial with detailed expectations, outputs, and logs at each phase. |
+| **[Environment Setup](Opt/Quantum_Opt_Pipeline/docs/setup.md)** | Dependencies & Docker | Containerized Docker execution, native virtual environment, and lean profile. |
+| **[MPI Resource Policy](Opt/Quantum_Opt_Pipeline/docs/mpi_policy.md)** | Parallel Execution | Automated $\lceil 0.90 \times \text{cores} \rceil$ allocation preserving 10% for OS background tasks. |
+| **[Sample Generation](Opt/Quantum_Opt_Pipeline/docs/sampling.md)** | Design Exploration | Latin Hypercube Sampling, boundary coverage, sample reuse, and 70/10/20 data partitioning. |
+| **[Surrogate Modeling](Opt/Quantum_Opt_Pipeline/docs/surrogate.md)** | GNN Architecture | PhysicsNeMo GNN architecture, 10-node physical relationship graphs, and log-scale transforms. |
+| **[Genetic Optimization](Opt/Quantum_Opt_Pipeline/docs/optimization.md)** | Design Search | Real-valued GA operators, objective cost function, inverse design, and Palace verification. |
+| **[Troubleshooting Guide](Opt/Quantum_Opt_Pipeline/docs/troubleshooting.md)** | Diagnostics & FAQ | Resolutions for missing libraries, solver convergence, and runtime memory optimization. |
+| **[Research Roadmap](Opt/Quantum_Opt_Pipeline/docs/roadmap.md)** | Future Architecture | 3D unstructured mesh GNNs with Gmsh tetrahedral cell adjacency and PINN PDE loss terms. |
+| **[Research Paper](Opt/Quantum_Opt_Pipeline/docs/RESEARCH_PAPER.md)** | Academic Publication | Full paper on accelerated transmon optimization via physics-informed active learning. |
 
 ### 🎛️ Resonator Frequency Optimizer (`Opt/frequency_optimiser.py`)
 
 | Document | Topic | Description |
 | :--- | :--- | :--- |
-| **[Frequency Optimizer Guide](FREQUENCY_OPTIMIZER_GUIDE.md)** | PCHIP + Brent Method | In-depth guide for tuning CPW resonator trace widths using fixed-mesh surrogate-assisted Brent optimization. |
-| **[Quick Reference](QUICK_REFERENCE.md)** | API Cheatsheet | Concise reference table, code snippets, return keys, and troubleshooting tips. |
-| **[Implementation Summary](IMPLEMENTATION_SUMMARY.md)** | Technical Architecture | Technical summary of Qiskit Metal CAD integration, SQDMetal eigenmode extraction, and compatibility aliases. |
+| **[Frequency Optimizer Guide](docs/frequency_optimizer/README.md)** | PCHIP + Brent Method | Guide for tuning CPW resonator trace widths using fixed-mesh surrogate-assisted Brent optimization. |
+| **[Quick Reference](docs/frequency_optimizer/QUICK_REFERENCE.md)** | API Cheatsheet | Concise reference table, code snippets, return keys, and troubleshooting tips. |
+| **[Implementation Summary](docs/frequency_optimizer/IMPLEMENTATION_SUMMARY.md)** | Technical Architecture | Technical summary of Qiskit Metal CAD integration, SQDMetal eigenmode extraction, and compatibility aliases. |
+
+### 📓 Interactive Notebooks & Examples
+
+| Directory | Topic | Description |
+| :--- | :--- | :--- |
+| **[Notebooks Directory](notebooks/README.md)** | Interactive Design | 4-qubit processor layout, 2-qubit planar transmon design, and exploratory sandboxes. |
+| **[Examples Directory](examples/README.md)** | Standalone Demos | Functional Python demonstration scripts for frequency optimization and surrogate workflows. |
 
 ---
 
-## Quick Command Reference
+## Quick Start Guide
 
-Execute commands from the repository root:
+### 1. Environment Setup
+
+The pipeline requires **Python 3.11 or 3.12** and external binaries (`mpirun`, `gmsh`, `palace`):
 
 ```bash
-# 1. Environment Setup (Native Virtualenv)
+# Clone and navigate to repository
+cd metal-flow
+
+# Option A: Containerized Execution (Docker - Recommended)
+./Opt/Quantum_Opt_Pipeline/setup_env.sh --docker
+./Opt/Quantum_Opt_Pipeline/run_container.sh pytest -q
+
+# Option B: Native Virtual Environment
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -r Opt/Quantum_Opt_Pipeline/requirements-cpu.txt
+pip install --upgrade pip
+
+# Select CUDA PyTorch when an NVIDIA GPU is available; otherwise CPU wheels
+if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
+  pip install -r Opt/Quantum_Opt_Pipeline/requirements.txt
+else
+  pip install -r Opt/Quantum_Opt_Pipeline/requirements-cpu.txt
+fi
+
 pip install -e "quantum_design_env/quantum-metal[mesh]"
 pip install -e quantum_design_env/SQDMetal
 pip install -e Opt/Quantum_Opt_Pipeline --no-deps
-
-# 2. Sample Generation (Palace 3D FEM + LHS Exploration)
-python Opt/Quantum_Opt_Pipeline/generate_samples.py --output-root run_01 --samples 150
-
-# 3. Train PhysicsNeMo GNN Surrogate
-python Opt/Quantum_Opt_Pipeline/train_surrogate.py \
-    --data-log run_01/training_data/train_samples.csv \
-    --test-log run_01/training_data/test_samples.csv \
-    --checkpoint run_01/training_data/checkpoints/nemo_surrogate.mdlus
-
-# 4. Inverse Design Optimization (Target f_q = 4.5 GHz, alpha = 220 MHz)
-python Opt/Quantum_Opt_Pipeline/optimize.py \
-    --model-checkpoint run_01/training_data/checkpoints/nemo_surrogate.mdlus \
-    --model-data-log run_01/training_data/train_samples.csv \
-    --fq "4.5 GHz" \
-    --alpha "220 MHz" \
-    --selection-t1 ">100us" \
-    --show-metrics
-
-# 5. Display Clean Performance Table
-python Opt/Quantum_Opt_Pipeline/show_metrics.py --result optimization_run/optimization_result.json
-
-# 6. Run Automated Test Suite (34 Passing Tests)
-python -m pytest Opt/Quantum_Opt_Pipeline/tests -q
 ```
 
----
-
-## Portable Environment Setup
-
-This recipe uses Python 3.11 or 3.12 and installs the checked-out Quantum Metal and CDAC optimizer projects without embedding machine-specific paths. Palace is an external CPU-capable executable; install it with Spack or build it from the [Palace installation guide](https://awslabs.github.io/palace/dev/install/).
+### 2. Generate Training Geometries via Palace FEM
 
 ```bash
-cd /path/to/CDAC
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
+export PALACE_BIN="/path/to/palace"
 
-# Select CUDA-capable PyTorch when an NVIDIA GPU is available; otherwise use CPU wheels.
-if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
-  python -m pip install -r Opt/Quantum_Opt_Pipeline/requirements.txt
-else
-  python -m pip install -r Opt/Quantum_Opt_Pipeline/requirements-cpu.txt
-fi
-python -m pip install -e "quantum_design_env/quantum-metal[mesh]"
-python -m pip install -e quantum_design_env/SQDMetal
-python -m pip install -e Opt/Quantum_Opt_Pipeline --no-deps
-
-# Solver installation
-spack install palace
-export PALACE_BIN="$(spack location -i palace)/bin/palace"
-export PATH="$(dirname "$PALACE_BIN"):$PATH"
-which mpirun
-which gmsh
-"$PALACE_BIN" --help >/dev/null
+python Opt/Quantum_Opt_Pipeline/generate_samples.py \
+    --output-root training_run \
+    --samples 150 \
+    --palace-bin "$PALACE_BIN"
 ```
+* Explores parameter space using Latin Hypercube Sampling.
+* Auto-allocates 90% of logical CPU cores to OpenMPI while reserving 10% for OS stability.
+* Partitions outputs into 70% training, 10% validation, and 20% holdout test datasets.
 
-When no usable NVIDIA GPU is detected, `requirements-cpu.txt` selects the official PyTorch CPU wheel index. The optimizer automatically selects Apple MPS, NVIDIA CUDA, or CPU at runtime.
+### 3. Train PhysicsNeMo GNN Surrogate
+
+```bash
+python Opt/Quantum_Opt_Pipeline/train_surrogate.py \
+    --data-log training_run/training_data/train_samples.csv \
+    --test-log training_run/training_data/test_samples.csv \
+    --checkpoint training_run/training_data/checkpoints/nemo_surrogate.mdlus \
+    --epochs 2000 \
+    --early-stopping-patience 200
+```
+* Fits the surrogate neural network in log-frequency space ($\log(E_j), \log(L_j)$) in ~15–45 seconds.
+* Automatically halts when validation loss plateaus and saves best weights to `.mdlus`.
+
+### 4. Optimize Layout (Inverse Design Mode)
+
+Synthesize fabrication layouts directly from desired circuit quantum electrodynamics (cQED) targets:
+
+```bash
+python Opt/Quantum_Opt_Pipeline/optimize.py \
+    --model-checkpoint training_run/training_data/checkpoints/nemo_surrogate.mdlus \
+    --model-data-log training_run/training_data/train_samples.csv \
+    --fq "4.5 GHz" \
+    --alpha "220 MHz" \
+    --coupling-g "15 MHz" \
+    --selection-t1 ">100us" \
+    --selection-ratio ">50, <100" \
+    --include-readout-pad \
+    --show-metrics
+```
+* Evaluates 100 candidates per generation with real-time surrogate inference (~200 ms).
+* By default (`--use-palace`), generation elites and the final winner are validated with AWS Palace 3D FEM.
+* Displays a clean ASCII performance table upon completion.
+
+### 5. Run Automated Test Suite
+
+```bash
+python -m pytest Opt/Quantum_Opt_Pipeline/tests -q
+```
+* Executes 34 automated unit and smoke tests covering inverse design inversion, multi-terminal capacitance extraction, Qiskit Metal LOM parity, genetic operators, variable early stopping, and zero hardcoded path assertions.
 
 ---
 
-## Quantum Processor Architecture
+## License
 
-```text
-  p0                                                      p1
-  |                                                       |
-  |                                                       |
-  |                                                       |
-ctl0  ---  r0  ---  q0-------c01------q1  ---  r1  ---  ctl1
-  |                  |                 |                  |
-  |                  |                 |                  |
-  |                  |                 |                  |
-  |                  |                 |                  |
-  |                  |                 |                  |
-ctl2  ---  r2  ---  q2------c23-------q3  ---  r3  ---  ctl3
-  |                                                       |
-  |                                                       |
-  |                                                       |
-  p2                                                      p3
-```
-
-### Layout Diagram
-
-![Diagram](design.png)
+This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.

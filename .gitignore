@@ -48,6 +48,12 @@ yarn-error.log*
 quantum-metal/
 SQDMetal/
 qiskit-metal/
+qc_PID/
+quantum_control/
+quantum_design_env/
+sims/
+etc/
+.vscode/
 
 
 # Python
@@ -60,4 +66,20 @@ venv/
 run_*/
 run_400/
 
+# Operating System Files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Intermediate and Runtime Simulation Artifacts
+xmonPad_*.png
+final_design.png
+output.pdf
+temp.sh
+hs_err_pid*.log
+.pytest_cache/
+*.vtu
+*.pvtu
+

@@ -13,9 +13,9 @@ import sys
 from pathlib import Path
 import numpy as np
 
-# Add CDAC root directory to path for imports
-CDAC_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(CDAC_DIR))
+# Add repository root directory to path for imports
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT))
 
 from Opt.frequency_optimiser import (
     optimize_resonator_width,
@@ -106,7 +106,7 @@ def run_full_qiskit_palace_workflow():
     # (Populate components here)
 
     # 2. Configure Palace simulation
-    sim_dir = CDAC_DIR / "sims" / "qubit-cavity-eig-test"
+    sim_dir = REPO_ROOT / "sims" / "qubit-cavity-eig-test"
     eigen_sim = PALACE_Eigenmode_Simulation(
         name="qubit-cavity-eig-test",
         metal_design=design,
