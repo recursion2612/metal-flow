@@ -115,14 +115,18 @@ python optimize.py \
 ```
 
 ### What to Expect
-- **Optimization Process**: Evaluates 100 candidate designs per generation using tournament selection, SBX crossover, and polynomial mutation. In each generation, the best ranking candidates are simulated with AWS Palace and carried forward as elites into the next generation. Stops early when the best candidate reaches within 5% of target parameters (or up to 20 max generations), simultaneously deleting old generation data to keep disk usage zero.
+- **Optimization Process**: Evaluates 100 candidate designs per generation using tournament selection, SBX crossover, and polynomial mutation. By default (`--use-palace`), in each generation the best ranking candidates are simulated with AWS Palace and carried forward as elites into the next generation. For fast surrogate-only evaluation without live FEM solves, add `--no-palace`. Stops early when the best candidate reaches within 5% of target parameters (or up to 20 max generations), simultaneously deleting old generation data to keep disk usage zero.
 - **Artifacts Created**:
 <<<<<<< HEAD
   - `optimization_run/optimization_result.json`: Summary containing winning parameters (`pad_width`, `pad_height`, `pad_gap`, and $L_j$), predicted frequencies, and verified Palace simulation metrics.
 =======
   - `optimization_run/optimization_result.json`: Summary containing winning parameters (`pad_width`, `pad_height`, `pad_gap`, and $L_j$), predicted frequencies, achieved cQED metrics, and verified Palace simulation metrics.
+<<<<<<< HEAD
 >>>>>>> Akhshat's_Branch
 - **Palace Simulation**: Simulated results from Palace are recorded for the best candidate in each generation and for the final winning design.
+=======
+- **Palace Simulation**: Simulated results from Palace are recorded for the best candidate in each generation and for the final winning design (when `--use-palace` is active).
+>>>>>>> Akhshat's_Branch
 
 ---
 
@@ -134,6 +138,7 @@ python optimize.py \
 Display a clean ASCII performance report summarizing Hamiltonian convergence, Purcell coherence, transmon ratio, and speedup benchmarks:
 
 ```bash
+# Accepts --result, --result-json, or positional path:
 python show_metrics.py --result optimization_run/optimization_result.json
 ```
 

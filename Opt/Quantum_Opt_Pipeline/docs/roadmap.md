@@ -8,22 +8,22 @@ only where it improves measurable generalization.
 
 ## Current Boundary
 
-The current model receives:
+The production pipeline currently supports two operational graph modalities:
 
-```text
-[Q1.pad_width, Q1.pad_height, Q1.pad_gap, lj]
-```
+1. **4-Node Transmon Graph (Standard Mode)**:
+   ```text
+   [Q1.pad_width, Q1.pad_height, Q1.pad_gap, lj]
+   ```
+2. **10-Node Physical Electromagnetic Graph (`--extended-params` Mode)**:
+   Connects transmon pads, pocket boundary margins, readout coupler geometry, and dielectric substrate thickness into a bidirectional spatial adjacency graph.
 
-It uses a custom MeshGraphNet-style network with PhysicsNeMo module and
-checkpoint support. Palace remains the source of measured capacitance data.
+Both modes execute a `MeshGraphNet`-style message-passing neural network inheriting from `physicsnemo.Module` with MC-Dropout and log-scale physics transforms. AWS Palace finite-element simulation serves as the source of ground-truth Maxwell capacitance data.
 
-This is appropriate for the current scalar regression problem. Replacing it
-with a larger architecture without richer inputs would add cost and tuning
-complexity without adding useful physical information.
+While the 10-node graph captures macroscopic component proximity and fringe-field couplings, it operates at the component parameter level rather than on the underlying 3D volumetric mesh elements.
 
 ## Target Architecture
 
-The next meaningful architecture is a mesh-aware PhysicsNeMo model:
+The next major milestone is a fully mesh-aware, geometry-resolved PhysicsNeMo model operating directly on conformal 3D Gmsh tetrahedral meshes:
 
 ```mermaid
 flowchart LR

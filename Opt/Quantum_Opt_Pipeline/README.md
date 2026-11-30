@@ -184,7 +184,7 @@ python optimize.py \
     --palace-bin "$PALACE_BIN"
 ```
 - **What to expect**: Evaluates 100 candidate designs per generation in ~2–5 seconds with real-time surrogate scoring. Variable generation loop automatically terminates as soon as the best candidate reaches within 5% of target parameters (or up to 20 max generations), simultaneously deleting old generation data to keep disk usage zero.
-- **Outputs**: Writes winning parameters (`pad_width`, `pad_height`, `pad_gap`, and $L_j$) and predicted frequencies to `optimization_run/optimization_result.json`. Add `--use-palace` to run a live Palace simulation on the final winner.
+- **Outputs**: Writes winning parameters (`pad_width`, `pad_height`, `pad_gap`, and $L_j$) and predicted frequencies to `optimization_run/optimization_result.json`. Live Palace simulation is enabled by default (`--use-palace`); pass `--no-palace` for surrogate-only evaluation.
 
 ---
 
@@ -216,20 +216,29 @@ python -m pytest -q
 | | `--coupling-g` | `None` | Target qubit-resonator coupling strength (e.g., `'15 MHz'`) |
 | | `--selection-t1` | `None` | Coherence selection constraint (e.g., `'>100us'`) |
 | | `--selection-ratio`| `None` | Transmon ratio constraint (e.g., `'>50, <100'`) |
-| | `--include-readout-pad`| `False` | Include auxiliary readout resonator connection pad |
+| | `--include-readout-pad`| `True` | Include auxiliary readout resonator connection pad |
 | | `--show-metrics` | `False` | Display formatted performance report table upon completion |
 | | `--population` | `100` | Number of candidate designs per GA generation |
 | | `--generations` | `20` | Maximum budget of variable generations to evolve |
 | | `--target-tolerance` | `0.05` | Early stopping tolerance (stops when within 5% of target params) |
 | | `--extended-params` | `False` | Optimize over 10-parameter chip, pocket, and resonator graph |
-| | `--use-palace` | `False` | Run full-wave Palace validation solve on winning candidate |
-| `show_metrics.py` | `--result` | `optimization_result.json` | Path to optimization result JSON file to display |
-| `generate_samples.py` | `--samples` | `10` | Number of parametric samples to generate via LHS |
+| | `--use-palace` | `True` | Simulate best ranking candidates with Palace after each generation and evaluate final design |
+| | `--no-palace` | `False` | Disable live Palace simulation (surrogate evaluation only) |
+| | `--palace-elites` | `1` | Number of best candidates simulated with Palace each generation |
+| `show_metrics.py` | `--result`, `--result-json` | auto-detected | Path to `optimization_result.json` (or positional `path`) |
+| | `--json` | `False` | Output raw JSON dictionary instead of formatted table |
+| `generate_samples.py` | `--samples` | `12` | Number of parametric samples to generate via LHS |
 | | `--sample-pool` | `False` | Subsample N verified samples directly from existing simulation pool |
 | | `--include-boundary-points` | `False` | Pin $2^4=16$ boundary corner points to prevent extrapolation |
+| | `--auto-check-old-samples` | `True` | Search standard directories for existing samples to reuse |
+| | `--reuse-existing-samples` | `True` | Reuse Palace simulation results if geometry was already simulated |
+| | `--include-old-samples` | `[]` | Additional directories/logs to reuse |
 | | `--palace-bin` | system | Path to AWS Palace executable binary |
 | `train_surrogate.py` | `--epochs` | `2000` | Maximum number of training epochs |
 | | `--early-stopping-patience`| `200` | Epochs without validation improvement before early termination |
+| | `--auto-check-old-samples` | `True` | Search standard directories for older samples to include |
+| | `--consolidated-output` | `None` | Path to save merged, deduplicated training dataset |
+| | `--test-output` | `None` | JSON destination for independent holdout evaluation report |
 | `visualize_design.py`| `--result-json`| `None` | Path to optimization_result.json to render layout |
 | | `--output` | `final_design.png` | Destination PNG image file |
 
