@@ -18,17 +18,49 @@ flowchart LR
 - **$E_j$ Target Scaling**: Because Josephson energy scales reciprocally with junction inductance ($E_j \propto 1/L_j$), linear neural networks struggle with extreme curvatures. Training in log space via $\log(E_j)$ linearizes the optimization landscape.
 - **$L_j$ Feature Scaling**: Input feature inductance is provided in log scale $\log(L_j)$, preventing vanishing gradients across nano-Henry scales.
 
+<<<<<<< HEAD
 ### 2. Parameter Identity Node Features
 Scalar parameters are encoded as heterogeneous graph nodes with one-hot identity tags, enabling message passing layers to distinguish geometric dimensions from lumped circuit parameters.
 
 ### 3. Monte Carlo Dropout Uncertainty
 Dropout layers ($p=0.10$) remain enabled in both training and evaluation modes. Running $M$ stochastic forward passes provides predictive variance $\sigma(x)$, quantifying epistemic uncertainty for active learning.
+=======
+### 2. Physical Relationship Graph Architecture (4-Node & 10-Node Modes)
+Scalar parameters are mapped into physical electromagnetic interaction graphs:
+- **4-Node Transmon Graph**: Connects pad dimensions (`pad_width`, `pad_height`), ground pocket margin (`pad_gap`), and junction inductance (`lj`).
+- **10-Node Electromagnetic Graph (`--extended-params`)**: Expands the physical topology to represent the complete chip environment:
+  - Node 0: Transmon Pad Width
+  - Node 1: Transmon Pad Height
+  - Node 2: Transmon Pad Gap
+  - Node 3: Josephson Junction Inductance $L_j$
+  - Node 4: Substrate Chip Thickness (`chip.size_z`)
+  - Node 5: Pocket Width
+  - Node 6: Pocket Height
+  - Node 7: Readout Coupler Pad Width
+  - Node 8: Readout Coupler Pad Height
+  - Node 9: Readout Coupler Pad Gap
+
+Bidirectional edges connect physically interacting geometric regions (e.g. transmon pads to cavity pocket walls, coupler pads to transmon pads, and dielectric substrate thickness to all ground-coupled conductors). This informs the GNN message passing of spatial boundary proximity and fringe field capacitances.
+
+### 3. Monte Carlo Dropout Uncertainty
+Dropout layers ($p=0.10$) remain enabled in both training and evaluation modes. Running $M=20$ stochastic forward passes provides predictive variance $\sigma(x)$, quantifying epistemic uncertainty for active learning and surrogate scoring.
+>>>>>>> Akhshat's_Branch
 
 ### 4. Validation-Based Early Stopping
 Training monitors validation loss and terminates when improvement plateaus (default patience: 200 epochs). The checkpoint with the lowest validation loss is restored before saving.
 
 ---
 
+<<<<<<< HEAD
+=======
+## 400-Sample Pass & Validation
+
+For comprehensive validation of surrogate accuracy against live 3D Palace FEM simulations across unseen arbitrary chip geometries, refer to:
+- [`VALIDATION_REPORT.md`](../VALIDATION_REPORT.md): Full benchmarks showing $100.0\%$ $E_j$ accuracy and $96.2\%$ $E_c$ accuracy within $\le 5\%$ error margin, and end-user arbitrary validation tests showing $0.50\% - 3.25\%$ discrepancy against live 3D AWS Palace solves.
+
+---
+
+>>>>>>> Akhshat's_Branch
 ## Training Execution
 
 Train the surrogate on the 70% partition and evaluate on the 20% holdout test partition:

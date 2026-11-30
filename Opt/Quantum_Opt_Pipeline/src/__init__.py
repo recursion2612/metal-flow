@@ -10,7 +10,11 @@ from .palace import (
     run_palace_solver,
     parse_palace_results,
 )
-from .surrogate import PhysicsNeMoSurrogate
+from .surrogate import (
+    PhysicsNeMoSurrogate,
+    deduplicate_samples,
+    find_sample_logs,
+)
 from .genetic_algorithm import (
     compute_cost,
     select_parents,
@@ -22,6 +26,20 @@ from .cad import (
     SqdmetalCapacitanceRunner,
     create_transmon_design,
     export_qiskit_metal_gmsh,
+    extract_transmon_c_sigma,
+    extract_transmon_hamiltonian_lom,
+)
+from .inverse_design import (
+    parse_frequency,
+    parse_energy,
+    parse_coupling,
+    parse_time,
+    parse_range_or_bound,
+    parse_target_params,
+    parse_selection_criteria,
+    invert_hamiltonian,
+    compute_purcell_t1,
+    compute_inverse_cost,
 )
 
 __all__ = [
@@ -31,6 +49,8 @@ __all__ = [
     "run_palace_solver",
     "parse_palace_results",
     "PhysicsNeMoSurrogate",
+    "deduplicate_samples",
+    "find_sample_logs",
     "compute_cost",
     "select_parents",
     "crossover_sbx",
@@ -39,4 +59,17 @@ __all__ = [
     "SqdmetalCapacitanceRunner",
     "create_transmon_design",
     "export_qiskit_metal_gmsh",
+    "extract_transmon_c_sigma",
+    "extract_transmon_hamiltonian_lom",
+    "parse_frequency",
+    "parse_energy",
+    "parse_coupling",
+    "parse_time",
+    "parse_range_or_bound",
+    "parse_target_params",
+    "parse_selection_criteria",
+    "invert_hamiltonian",
+    "compute_purcell_t1",
+    "compute_inverse_cost",
 ]
+

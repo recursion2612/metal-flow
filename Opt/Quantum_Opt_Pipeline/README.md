@@ -5,15 +5,15 @@
 [![Solver](https://img.shields.io/badge/Solver-AWS%20Palace-FF9900.svg)](https://awslabs.github.io/palace/)
 [![Surrogate](https://img.shields.io/badge/Surrogate-NVIDIA%20PhysicsNeMo-76B900.svg)](https://github.com/NVIDIA/physicsnemo)
 [![CAD](https://img.shields.io/badge/CAD-Qiskit%20Metal-6929C4.svg)](https://qiskit-community.github.io/qiskit-metal/)
-[![Tests](https://img.shields.io/badge/Tests-18%20Passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-34%20Passing-brightgreen.svg)](tests/)
 
-A hybrid CAD and machine learning framework for superconducting transmon qubit design optimization. The pipeline integrates **Qiskit Metal** parameterization, **SQDMetal** + **AWS Palace** finite-element capacitance simulation, an **NVIDIA PhysicsNeMo** surrogate neural network, and a **real-valued Genetic Algorithm (GA)**.
+A hybrid CAD and machine learning framework for superconducting transmon qubit design optimization. The pipeline integrates **Qiskit Metal** parameterization, **SQDMetal** + **AWS Palace** finite-element capacitance simulation, an **NVIDIA PhysicsNeMo** surrogate neural network, a **real-valued Genetic Algorithm (GA)**, and an **inverse design synthesis API**.
 
 ---
 
 ## Design Space & Target Objectives
 
-The optimizer navigates a 4-dimensional geometric and circuit parameter space to match user-defined Hamiltonian energy levels:
+The optimizer navigates a 4-dimensional geometric and circuit parameter space (or an extended 10-dimensional spatial relationship graph) to match user-defined Hamiltonian energy levels or inverse cQED targets ($f_q \in [4, 6]\text{ GHz}$):
 
 | Parameter Key | Component | Description | Search Range | Physical Unit |
 | :--- | :--- | :--- | :---: | :---: |
@@ -22,22 +22,34 @@ The optimizer navigates a 4-dimensional geometric and circuit parameter space to
 | `Q1.pad_gap` | Pocket | Gap between pad and ground plane | 10.0 to 40.0 | µm |
 | `lj` | Junction | Josephson junction linear inductance | 6.0 to 14.0 | nH |
 
-**Optimization Targets**:
-- **Josephson Energy ($E_j$)**: Calculated from inductance $L_j$ (in MHz).
-- **Charging Energy ($E_c$)**: Calculated from Maxwell self-capacitance $C_\Sigma$ via 3D electrostatics (in MHz).
-- **Qubit Metrics**: Targets transition frequency $\omega_{01} \approx \sqrt{8 E_j E_c} - E_c$ and anharmonicity $\alpha \approx -E_c$ while enforcing the transmon dispersion threshold ($E_j / E_c \ge 40$).
+**Extended 10-Parameter Electromagnetic Graph (`--extended-params`)**:
+When enabled, the GNN spatial graph incorporates:
+- Substrate chip thickness (`chip.size_z` $\in [300, 1000]\,\mu\text{m}$)
+- Ground pocket cavity margins (`pocket_width` $\in [800, 2000]\,\mu\text{m}$, `pocket_height` $\in [500, 1200]\,\mu\text{m}$)
+- Readout coupler geometry (`readout_width` $\in [50, 300]\,\mu\text{m}$, `readout_height` $\in [15, 60]\,\mu\text{m}$, `readout_gap` $\in [5, 30]\,\mu\text{m}$)
+
+**Optimization Targets & Inversion Modes**:
+- **Direct Hamiltonian Targets**: Josephson energy ($E_j$) and charging energy ($E_c$).
+- **Inverse cQED Inversion**: Specify $(f_q^*, \alpha^*, g^*)$ directly; Hamiltonian inversion analytically derives $(E_j^*, E_c^*, C_\Sigma^*, L_j^*)$.
+- **Multi-Objective Selection Criteria**: Purcell coherence barriers ($T_1 > 100\,\mu\text{s}$), transmon phase-regime ratio ($50 \le E_j / E_c \le 100$), dispersive shift ($\chi \in [0.5, 5.0]\text{ MHz}$), and charge dispersion suppression.
+- **Connection Pads & Generalized $C_\Sigma$**: Integrates readout resonator and coupling bus pads with generalized differential capacitance $C_\Sigma = C_{12} + \frac{C_{1\Sigma} C_{2\Sigma}}{C_{1\Sigma} + C_{2\Sigma}}$, in full parity with Qiskit Metal's internal lumped oscillator model (LOM).
 
 ---
 
 ## Architecture Flow
 
 ```mermaid
-flowchart LR
-    A["Design Sampling"] --> B["EM Simulation"]
-    B --> C["AI Surrogate Model"]
-    C --> D["Genetic Optimization"]
-    D --> E["Optimal Qubit Design"]
-    D -.->|"Palace Verification"| B
+flowchart TD
+    A["Parameter Bounds (4D Hypercube)"] --> B["Latin Hypercube Sampling (LHS)"]
+    B --> C["Qiskit Metal Layout Generation"]
+    C --> D["Gmsh 3D Mesh Generation (.msh)"]
+    D --> E["AWS Palace Finite-Element Solve (MPI)"]
+    E --> F["Extract Maxwell Capacitance Matrix"]
+    F --> G["Automated 70/10/20 Dataset Split"]
+    G --> H["Train PhysicsNeMo GNN Surrogate (Log-Scale)"]
+    H --> I["Real-Valued Genetic Algorithm (GA)"]
+    I --> J["Optimal Transmon Geometry"]
+    I -.->|"--use-palace validation"| E
 ```
 
 ---
@@ -91,7 +103,7 @@ Choose between containerized execution (Docker) or a local virtual environment:
 source "${QUANTUM_DESIGN_ENV:-../../quantum_design_env}/.venv/bin/activate" 2>/dev/null || \
     source "./quantum_design_env/.venv/bin/activate"
 ```
-- **What to expect**: Prepares a lean environment with `torch`, `physicsnemo`, `quantum-metal`, `SQDMetal`, and `gmsh`. Unnecessary bloatware (PySide6/Qt, Jupyter, Ansys) is excluded.
+- **What to expect**: Prepares a lean environment with `torch`, `physicsnemo`, `quantum-metal`, `SQDMetal`, and `gmsh` in 1–2 minutes. Unnecessary bloatware (PySide6/Qt, Jupyter, Ansys) is excluded.
 
 ---
 
@@ -105,7 +117,7 @@ python generate_samples.py \
     --samples 150 \
     --palace-bin "$PALACE_BIN"
 ```
-- **What to expect**: Explores the 4D parameter box via Latin Hypercube Sampling. Reserves 10% of CPU cores for host OS stability and runs Palace across the remaining cores via OpenMPI.
+- **What to expect**: Explores the 4D parameter box via Latin Hypercube Sampling. Reserves 10% of CPU cores for host OS stability and runs Palace across the remaining cores via OpenMPI (~10–15s per sample).
 - **Outputs**: Produces `active_learning_log.csv` and auto-splits data into 70% `train_samples.csv`, 10% `validation_samples.csv`, and 20% `test_samples.csv`. Transient 3D field files (`.vtu`) are deleted automatically to save disk space.
 
 ---
@@ -121,12 +133,46 @@ python train_surrogate.py \
     --early-stopping-patience 200 \
     --evaluation-output training_run/training_data/checkpoints/training_evaluation.json
 ```
-- **What to expect**: Fits the PhysicsNeMo GNN on $\log(E_j)$ and $\log(L_j)$. Stops automatically when validation loss plateaus and restores the best weights.
+- **What to expect**: Fits the PhysicsNeMo GNN on $\log(E_j)$ and $\log(L_j)$ in ~15–45s. Stops automatically when validation loss plateaus and restores the best weights.
 - **Outputs**: Writes `nemo_surrogate.mdlus`, `nemo_surrogate.state.pt`, and `training_evaluation.json` (reporting relative accuracy within 5%, MAE, and independent test score).
 
 ---
 
-### Step 4: Run Genetic Algorithm Optimization
+### Step 4: Run Optimization (Inverse Design & Direct Modes)
+
+#### Option A: High-Level Python API (`optimize_design`)
+
+Synthesize fabrication layouts directly from high-level circuit specifications:
+
+```python
+from pipeline import optimize_design
+
+design = optimize_design(
+    params_dict={"fQ": "4.5 GHz", "alpha": "220 MHz", "g": "15 MHz"},
+    selection={"T1": ">100us", "ratio": ">50, <100"},
+    include_readout_pad=True,
+    output_dir="optimization_run"
+)
+print("Synthesized Geometry:", design["best_parameters"])
+```
+
+#### Option B: Inverse Design CLI Workflow
+
+```bash
+python optimize.py \
+    --output-root optimization_run \
+    --model-checkpoint training_run/training_data/checkpoints/nemo_surrogate.mdlus \
+    --model-data-log training_run/training_data/train_samples.csv \
+    --fq "4.5 GHz" \
+    --alpha "220 MHz" \
+    --coupling-g "15 MHz" \
+    --selection-t1 ">100us" \
+    --selection-ratio ">50, <100" \
+    --include-readout-pad \
+    --show-metrics
+```
+
+#### Option C: Direct Hamiltonian Targets CLI Workflow
 
 ```bash
 python optimize.py \
@@ -137,17 +183,27 @@ python optimize.py \
     --generations 20 \
     --palace-bin "$PALACE_BIN"
 ```
-- **What to expect**: Evaluates 100 candidate designs per generation with real-time surrogate scoring. In each generation, the best ranking candidates are simulated using AWS Palace and carried forward as elites into the next generation. Variable generation loop automatically terminates as soon as the best candidate reaches within 5% of target parameters (or up to 20 max generations), simultaneously deleting old generation data to keep disk usage zero.
-- **Outputs**: Writes winning parameters (`pad_width`, `pad_height`, `pad_gap`, and $L_j$), predicted frequencies, and verified Palace simulation metrics to `optimization_run/optimization_result.json`.
+- **What to expect**: Evaluates 100 candidate designs per generation in ~2–5 seconds with real-time surrogate scoring. Variable generation loop automatically terminates as soon as the best candidate reaches within 5% of target parameters (or up to 20 max generations), simultaneously deleting old generation data to keep disk usage zero.
+- **Outputs**: Writes winning parameters (`pad_width`, `pad_height`, `pad_gap`, and $L_j$) and predicted frequencies to `optimization_run/optimization_result.json`. Add `--use-palace` to run a live Palace simulation on the final winner.
 
 ---
 
-### Step 5: Run Automated Tests
+### Step 5: View Performance Metrics Cleanly
+
+Display a clean ASCII performance report summarizing Hamiltonian convergence, Purcell coherence, transmon ratio, and speedup benchmarks:
+
+```bash
+python show_metrics.py --result optimization_run/optimization_result.json
+```
+
+---
+
+### Step 6: Run Automated Tests
 
 ```bash
 python -m pytest -q
 ```
-- **What to expect**: Runs 18 unit tests across the automated test suite, verifying genetic operators, variable stopping, per-generation Palace simulation, math transforms, MPI bounds, and script syntax.
+- **What to expect**: Runs 34 unit and smoke tests in ~7 seconds, verifying inverse design parsing, Hamiltonian inversion, Purcell $T_1$ calculations, multi-terminal $C_\Sigma$ extraction, Qiskit Metal LOM parity, genetic operators, variable stopping, math transforms, MPI bounds, zero hardcoded local paths, and script syntax.
 
 ---
 
@@ -155,20 +211,27 @@ python -m pytest -q
 
 | Script | Option | Default | Description |
 | :--- | :--- | :---: | :--- |
-| `generate_samples.py` | `--samples` | `10` | Number of parametric samples to generate via LHS |
-| | `--include-boundary-points` | `False` | Pin $2^4=16$ boundary corner points to prevent extrapolation |
-| | `--palace-bin` | system | Path to AWS Palace executable binary |
-| | `--seed` | entropy | Random seed for deterministic sample reproduction |
-| `train_surrogate.py` | `--epochs` | `2000` | Maximum number of training epochs |
-| | `--early-stopping-patience`| `200` | Epochs without validation improvement before early termination |
-| | `--evaluation-output` | `None` | Path to export test-set performance metrics JSON |
-| `optimize.py` | `--population` | `100` | Number of candidate designs per GA generation |
+| `optimize.py` | `--fq` | `None` | Target qubit transition frequency (e.g., `'4.5 GHz'`) |
+| | `--alpha` | `None` | Target transmon anharmonicity (e.g., `'220 MHz'`) |
+| | `--coupling-g` | `None` | Target qubit-resonator coupling strength (e.g., `'15 MHz'`) |
+| | `--selection-t1` | `None` | Coherence selection constraint (e.g., `'>100us'`) |
+| | `--selection-ratio`| `None` | Transmon ratio constraint (e.g., `'>50, <100'`) |
+| | `--include-readout-pad`| `False` | Include auxiliary readout resonator connection pad |
+| | `--show-metrics` | `False` | Display formatted performance report table upon completion |
+| | `--population` | `100` | Number of candidate designs per GA generation |
 | | `--generations` | `20` | Maximum budget of variable generations to evolve |
 | | `--target-tolerance` | `0.05` | Early stopping tolerance (stops when within 5% of target params) |
-| | `--use-palace` | `True` | Simulate best ranking candidates with Palace each generation and final design |
-| | `--no-palace` | flag | Disable live Palace simulation (surrogate evaluation only) |
-| | `--palace-elites` | `1` | Number of top candidates to simulate with Palace per generation |
-| | `--mpi-procs` | dynamic | Override MPI rank count (capped at $\lceil 0.90 \times \text{cores} \rceil$) |
+| | `--extended-params` | `False` | Optimize over 10-parameter chip, pocket, and resonator graph |
+| | `--use-palace` | `False` | Run full-wave Palace validation solve on winning candidate |
+| `show_metrics.py` | `--result` | `optimization_result.json` | Path to optimization result JSON file to display |
+| `generate_samples.py` | `--samples` | `10` | Number of parametric samples to generate via LHS |
+| | `--sample-pool` | `False` | Subsample N verified samples directly from existing simulation pool |
+| | `--include-boundary-points` | `False` | Pin $2^4=16$ boundary corner points to prevent extrapolation |
+| | `--palace-bin` | system | Path to AWS Palace executable binary |
+| `train_surrogate.py` | `--epochs` | `2000` | Maximum number of training epochs |
+| | `--early-stopping-patience`| `200` | Epochs without validation improvement before early termination |
+| `visualize_design.py`| `--result-json`| `None` | Path to optimization_result.json to render layout |
+| | `--output` | `final_design.png` | Destination PNG image file |
 
 ---
 
@@ -178,6 +241,7 @@ Detailed operational guides, mathematical formulations, and reference manuals ar
 
 | Document | Topic | Description |
 | :--- | :--- | :--- |
+| **[Validation & Benchmark Report](VALIDATION_REPORT.md)** | Model Verification | 400-sample pass metrics ($100\%$ $E_j$, $96.2\%$ $E_c$ accuracy) and live 3D Palace FEM validation on arbitrary chips. |
 | **[Quick Start Guide](docs/quickstart.md)** | Step-by-Step | Complete end-to-end tutorial with detailed phase expectations and outputs. |
 | **[Environment Setup](docs/setup.md)** | Setup & Dependencies | Docker build & run commands, native virtualenv, and lean dependency profile. |
 | **[MPI Resource Policy](docs/mpi_policy.md)** | Resource Management | $\lceil 0.90 \times \text{cores} \rceil$ allocation reserving 10% for OS background tasks. |

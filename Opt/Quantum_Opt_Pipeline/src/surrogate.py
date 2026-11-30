@@ -80,10 +80,35 @@ class MeshGraphNet(_PhysicsNeMoModule):
         edge_src = []
         edge_dst = []
         n_nodes = n_features
-        for i in range(n_nodes):
-            j = (i + 1) % n_nodes
-            edge_src.extend([i, j])
-            edge_dst.extend([j, i])
+        if n_nodes == 10:
+            # Domain-specific physical electromagnetic relationship graph across 10 quantum chip parameters:
+            # 0: pad_width, 1: pad_height, 2: pad_gap, 3: lj, 4: chip_thickness,
+            # 5: pocket_width, 6: pocket_height, 7: resonator_width, 8: resonator_height, 9: resonator_gap
+            physical_edges = [
+                # 1. Transmon pad internal area & junction
+                (0, 1), (0, 3), (1, 3),
+                # 2. Transmon pad to ground pocket gap
+                (0, 2), (1, 2),
+                # 3. Substrate thickness to conducting pads & pocket
+                (4, 0), (4, 1), (4, 5), (4, 6), (4, 7), (4, 8),
+                # 4. Pocket enclosure cavity bounds
+                (5, 6), (5, 0), (6, 1), (5, 2), (6, 2),
+                # 5. Readout resonator coupler pad geometry & fringe
+                (7, 8), (7, 9), (8, 9),
+                # 6. Readout coupler to transmon inter-pad capacitive coupling (C_readout)
+                (7, 0), (8, 1), (9, 2),
+                # 7. Readout coupler to pocket cavity clearance
+                (7, 5), (8, 6),
+            ]
+            for u, v in physical_edges:
+                edge_src.extend([u, v])
+                edge_dst.extend([v, u])
+        else:
+            # Bidirectional ring topology for generic feature counts (e.g. 4 features)
+            for i in range(n_nodes):
+                j = (i + 1) % n_nodes
+                edge_src.extend([i, j])
+                edge_dst.extend([j, i])
         edge_index = torch.tensor([edge_src, edge_dst], dtype=torch.long, device=x.device)
         return graph_x, edge_index
 
@@ -116,6 +141,96 @@ def random_seed() -> int:
     return int(np.random.SeedSequence().generate_state(1)[0])
 
 
+def deduplicate_samples(
+    x: np.ndarray,
+    y: np.ndarray,
+    rel_tol: float = 1e-4,
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Remove duplicate parameter rows within relative tolerance across normalized coordinates.
+    Preserves the order of first occurrences.
+    """
+    if len(x) <= 1:
+        return x, y
+    mins = np.min(x, axis=0)
+    maxs = np.max(x, axis=0)
+    ranges = np.where(maxs > mins, maxs - mins, 1.0)
+    x_norm = (x - mins) / ranges
+
+    keep_indices = []
+    for i in range(len(x)):
+        if not keep_indices:
+            keep_indices.append(i)
+            continue
+        prev_norm = x_norm[keep_indices]
+        dists = np.max(np.abs(prev_norm - x_norm[i]), axis=1)
+        if np.all(dists > rel_tol):
+            keep_indices.append(i)
+
+    return x[keep_indices], y[keep_indices]
+
+
+def find_sample_logs(
+    search_roots: list[str | Path] | None = None,
+    exclude_paths: list[str | Path] | None = None,
+    n_features: int = 4,
+) -> list[Path]:
+    """
+    Search directories for CSV files containing valid transmon measurements.
+    """
+    if search_roots is None:
+        search_roots = [
+            Path("."),
+            Path("results"),
+            Path("training_run"),
+            Path("data"),
+        ]
+
+    exclude_resolved = set()
+    if exclude_paths:
+        for ep in exclude_paths:
+            try:
+                exclude_resolved.add(Path(ep).resolve())
+            except Exception:
+                pass
+
+    expected_cols = [f"param_{i}" for i in range(n_features)] + ["Ej_MHz", "Ec_MHz"]
+    found_logs: list[Path] = []
+    seen_paths = set()
+
+    for root_item in search_roots:
+        root_path = Path(root_item)
+        if not root_path.exists():
+            continue
+        candidates = []
+        if root_path.is_file() and root_path.suffix.lower() == ".csv":
+            candidates = [root_path]
+        elif root_path.is_dir():
+            candidates = list(root_path.glob("**/active_learning_log.csv")) + list(
+                root_path.glob("**/*_samples.csv")
+            )
+
+        for cand in candidates:
+            try:
+                resolved = cand.resolve()
+            except Exception:
+                continue
+            if resolved in exclude_resolved or resolved in seen_paths:
+                continue
+            seen_paths.add(resolved)
+            try:
+                header_line = pd.read_csv(cand, nrows=0)
+                cols = list(header_line.columns)
+                if "split" in cols:
+                    cols.remove("split")
+                if cols == expected_cols:
+                    found_logs.append(cand)
+            except Exception:
+                continue
+
+    return sorted(found_logs)
+
+
 class PhysicsNeMoSurrogate:
     """
     Surrogate management class handling:
@@ -131,11 +246,20 @@ class PhysicsNeMoSurrogate:
     def __init__(
         self, 
         n_features: int, 
-        data_log_path: str = "training_data/active_learning_log.csv",
+        data_log_path: str | Path | list[str | Path] = "training_data/active_learning_log.csv",
         checkpoint_path: str | None = None,
+        extra_data_logs: list[str | Path] | None = None,
     ):
         self.n_features = n_features
-        self.data_log_path = Path(data_log_path)
+        if isinstance(data_log_path, (list, tuple)):
+            self.data_log_path = Path(data_log_path[0])
+            self._initial_logs = [Path(p) for p in data_log_path]
+        else:
+            self.data_log_path = Path(data_log_path)
+            self._initial_logs = [self.data_log_path]
+        if extra_data_logs:
+            self._initial_logs.extend([Path(p) for p in extra_data_logs])
+
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else (
             self.data_log_path.parent / "checkpoints" / "nemo_surrogate.mdlus"
         )
@@ -173,6 +297,8 @@ class PhysicsNeMoSurrogate:
         
         self._init_data_log()
         self._load_data_log()
+        if len(self._initial_logs) > 1:
+            self.load_additional_samples(self._initial_logs[1:], deduplicate=True)
         self._load_checkpoint()
         if self.evaluation_path.exists():
             try:
@@ -196,14 +322,29 @@ class PhysicsNeMoSurrogate:
         """Restore valid Palace samples before the first prediction."""
         try:
             df = pd.read_csv(self.data_log_path)
-            expected_columns = [f"param_{i}" for i in range(self.n_features)] + ["Ej_MHz", "Ec_MHz"]
-            if list(df.columns) != expected_columns:
-                raise ValueError(f"expected columns {expected_columns}, got {list(df.columns)}")
-            values = df.to_numpy(dtype=np.float64)
-            values = values[np.all(np.isfinite(values), axis=1)]
-            if values.size:
-                self.X_train = values[:, :self.n_features]
-                self.Y_train = values[:, self.n_features:]
+            param_cols = [c for c in df.columns if c.startswith("param_")]
+            n_data_features = len(param_cols)
+            if "Ej_MHz" not in df.columns or "Ec_MHz" not in df.columns:
+                raise ValueError(f"Missing Ej_MHz or Ec_MHz in {self.data_log_path}")
+
+            values_x = df[param_cols].to_numpy(dtype=np.float64)
+            values_y = df[["Ej_MHz", "Ec_MHz"]].to_numpy(dtype=np.float64)
+
+            # Adapt 4-parameter legacy dataset to 10-parameter extended model by padding nominal fixed values
+            if n_data_features == 4 and self.n_features == 10:
+                # Nominal fixed parameters used during initial 500-sample generation:
+                # chip_thickness: 750 um, pocket_width: 1200 um, pocket_height: 650 um,
+                # resonator_width: 125 um, resonator_height: 30 um, resonator_gap: 15 um
+                nominals = np.array([750.0, 1200.0, 650.0, 125.0, 30.0, 15.0], dtype=np.float64)
+                padded_x = np.tile(nominals, (len(values_x), 1))
+                values_x = np.column_stack([values_x, padded_x])
+            elif n_data_features != self.n_features:
+                raise ValueError(f"expected {self.n_features} parameter columns, found {n_data_features} in {self.data_log_path}")
+
+            valid_mask = np.all(np.isfinite(values_x), axis=1) & np.all(np.isfinite(values_y), axis=1)
+            if np.any(valid_mask):
+                self.X_train = values_x[valid_mask]
+                self.Y_train = values_y[valid_mask]
         except (OSError, ValueError, TypeError) as exc:
             raise RuntimeError(f"Unable to load surrogate data from {self.data_log_path}: {exc}") from exc
 
@@ -233,7 +374,9 @@ class PhysicsNeMoSurrogate:
             self.x_max = np.asarray(checkpoint["x_max"], dtype=np.float64)
             self.y_min = np.asarray(checkpoint["y_min"], dtype=np.float64)
             self.y_max = np.asarray(checkpoint["y_max"], dtype=np.float64)
-            self.is_trained = bool(checkpoint.get("is_trained", False)) and len(self.X_train) >= 5
+            self.is_trained = bool(checkpoint.get("is_trained", False)) and (
+                len(self.X_train) >= 5 or self.x_min is not None
+            )
             self.model.to(self.device)
         except (OSError, KeyError, RuntimeError, ValueError, TypeError) as exc:
             raise RuntimeError(f"Unable to load surrogate checkpoint {self.checkpoint_path}: {exc}") from exc
@@ -276,6 +419,82 @@ class PhysicsNeMoSurrogate:
         record = np.hstack([x_reshaped, y_reshaped])
         df = pd.DataFrame(record)
         df.to_csv(self.data_log_path, mode="a", header=False, index=False)
+
+    def load_additional_samples(
+        self,
+        paths: list[str | Path] | str | Path,
+        deduplicate: bool = True,
+        rel_tol: float = 1e-4,
+    ) -> int:
+        """
+        Loads additional samples from one or more CSV files or directories,
+        merges them into self.X_train and self.Y_train, and optionally deduplicates.
+        Returns the number of newly added samples.
+        """
+        if isinstance(paths, (str, Path)):
+            paths = [paths]
+
+        all_new_x = []
+        all_new_y = []
+        expected_cols = [f"param_{i}" for i in range(self.n_features)] + ["Ej_MHz", "Ec_MHz"]
+
+        for item in paths:
+            csv_files = []
+            p = Path(item)
+            if not p.exists():
+                continue
+            if p.is_file():
+                csv_files.append(p)
+            elif p.is_dir():
+                csv_files.extend(sorted(p.glob("**/active_learning_log.csv")))
+                csv_files.extend(sorted(p.glob("**/*_samples.csv")))
+
+            for csv_path in csv_files:
+                try:
+                    if self.data_log_path.exists() and csv_path.resolve() == self.data_log_path.resolve() and self.X_train.size:
+                        continue
+                except Exception:
+                    pass
+                try:
+                    df = pd.read_csv(csv_path)
+                    if "split" in df.columns:
+                        df = df.drop(columns=["split"])
+                    if list(df.columns) != expected_cols:
+                        continue
+                    vals = df.to_numpy(dtype=np.float64)
+                    vals = vals[np.all(np.isfinite(vals), axis=1)]
+                    if vals.size:
+                        all_new_x.append(vals[:, :self.n_features])
+                        all_new_y.append(vals[:, self.n_features:])
+                except Exception:
+                    continue
+
+        if not all_new_x:
+            return 0
+
+        initial_count = len(self.X_train)
+        combined_x = np.vstack([self.X_train] + all_new_x) if self.X_train.size else np.vstack(all_new_x)
+        combined_y = np.vstack([self.Y_train] + all_new_y) if self.Y_train.size else np.vstack(all_new_y)
+
+        if deduplicate:
+            combined_x, combined_y = deduplicate_samples(combined_x, combined_y, rel_tol=rel_tol)
+
+        self.X_train = combined_x
+        self.Y_train = combined_y
+        return len(self.X_train) - initial_count
+
+    def save_training_data(self, output_path: str | Path | None = None) -> Path:
+        """Export current X_train and Y_train to a consolidated CSV."""
+        target = Path(output_path) if output_path else self.data_log_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        headers = [f"param_{i}" for i in range(self.n_features)] + ["Ej_MHz", "Ec_MHz"]
+        if self.X_train.size and self.Y_train.size:
+            data = np.hstack([self.X_train, self.Y_train])
+            df = pd.DataFrame(data, columns=headers)
+        else:
+            df = pd.DataFrame(columns=headers)
+        df.to_csv(target, index=False)
+        return target
 
     def _train_arrays(
         self,
@@ -481,7 +700,7 @@ class PhysicsNeMoSurrogate:
         self.x_min = transformed_X.min(axis=0)
         transformed_Y = self._transform_targets(self.Y_train)
         self.y_min = transformed_Y.min(axis=0)
-        self.x_max = self.x_min + np.maximum(self.X_train.max(axis=0) - self.x_min, 1e-8)
+        self.x_max = self.x_min + np.maximum(transformed_X.max(axis=0) - self.x_min, 1e-8)
         self.y_max = self.y_min + np.maximum(transformed_Y.max(axis=0) - self.y_min, 1e-8)
         self._train_arrays(self.X_train, self.Y_train, epochs)
 
@@ -556,9 +775,24 @@ class PhysicsNeMoSurrogate:
         n_candidates = len(X)
         
         # Cold start fallback: force high uncertainty to trigger full Palace runs
-        if not self.is_trained or len(self.X_train) < 5:
-            default_preds = np.tile([22000.0, 400.0], (n_candidates, 1))
-            return default_preds, np.full(n_candidates, 999.0)
+        if not self.is_trained or (self.x_min is None and len(self.X_train) < 5):
+            X_arr = np.asarray(X, dtype=np.float64)
+            if X_arr.ndim == 1:
+                X_arr = X_arr.reshape(1, -1)
+            n_cands = len(X_arr)
+            if X_arr.shape[1] >= 4:
+                # Analytical Hamiltonian parameter estimation
+                # Ej = Phi0^2 / (4*pi^2 * Lj * h) in MHz
+                lj = np.maximum(X_arr[:, 3], 1e-12)
+                phi0 = 2.067833848e-15
+                h = 6.62607015e-34
+                ej_phys = (phi0**2 / (4.0 * np.pi**2 * lj * h)) * 1e-6
+                w, h_pad, g = X_arr[:, 0], X_arr[:, 1], X_arr[:, 2]
+                ec_phys = np.clip(848.06 - 0.943 * w - 2.812 * h_pad + 5.823 * g, 200.0, 900.0)
+                preds = np.column_stack([ej_phys, ec_phys])
+            else:
+                preds = np.tile([20000.0, 320.0], (n_cands, 1))
+            return preds, np.full(n_cands, 999.0)
 
         # Normalize incoming candidate parameters
         x_transformed = self._transform_inputs(X)

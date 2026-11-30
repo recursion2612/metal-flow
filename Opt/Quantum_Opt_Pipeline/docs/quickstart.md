@@ -78,11 +78,33 @@ python train_surrogate.py \
 
 ---
 
+<<<<<<< HEAD
 ## Step 4: Genetic Algorithm Optimization
 
 Run real-valued Genetic Algorithm optimization to find the best transmon parameters matching target qubit frequencies:
 
 ```bash
+=======
+## Step 4: Genetic Algorithm Optimization & Inverse Design
+
+Run real-valued Genetic Algorithm optimization to find the best transmon parameters matching target qubit frequencies or inverse cQED requirements:
+
+```bash
+# Option A: Inverse Design with Multi-Objective Selection Barriers
+python optimize.py \
+    --output-root optimization_run \
+    --model-checkpoint training_run/training_data/checkpoints/nemo_surrogate.mdlus \
+    --model-data-log training_run/training_data/train_samples.csv \
+    --fq "4.5 GHz" \
+    --alpha "220 MHz" \
+    --coupling-g "15 MHz" \
+    --selection-t1 ">100us" \
+    --selection-ratio ">50, <100" \
+    --include-readout-pad \
+    --show-metrics
+
+# Option B: Direct Hamiltonian Target Optimization
+>>>>>>> Akhshat's_Branch
 python optimize.py \
     --output-root optimization_run \
     --model-checkpoint training_run/training_data/checkpoints/nemo_surrogate.mdlus \
@@ -95,12 +117,30 @@ python optimize.py \
 ### What to Expect
 - **Optimization Process**: Evaluates 100 candidate designs per generation using tournament selection, SBX crossover, and polynomial mutation. In each generation, the best ranking candidates are simulated with AWS Palace and carried forward as elites into the next generation. Stops early when the best candidate reaches within 5% of target parameters (or up to 20 max generations), simultaneously deleting old generation data to keep disk usage zero.
 - **Artifacts Created**:
+<<<<<<< HEAD
   - `optimization_run/optimization_result.json`: Summary containing winning parameters (`pad_width`, `pad_height`, `pad_gap`, and $L_j$), predicted frequencies, and verified Palace simulation metrics.
+=======
+  - `optimization_run/optimization_result.json`: Summary containing winning parameters (`pad_width`, `pad_height`, `pad_gap`, and $L_j$), predicted frequencies, achieved cQED metrics, and verified Palace simulation metrics.
+>>>>>>> Akhshat's_Branch
 - **Palace Simulation**: Simulated results from Palace are recorded for the best candidate in each generation and for the final winning design.
 
 ---
 
+<<<<<<< HEAD
 ## Step 5: Test Suite Verification
+=======
+## Step 5: View Performance Metrics Cleanly
+
+Display a clean ASCII performance report summarizing Hamiltonian convergence, Purcell coherence, transmon ratio, and speedup benchmarks:
+
+```bash
+python show_metrics.py --result optimization_run/optimization_result.json
+```
+
+---
+
+## Step 6: Test Suite Verification
+>>>>>>> Akhshat's_Branch
 
 Run the automated test suite to ensure all unit tests and environment assertions pass:
 
@@ -109,7 +149,11 @@ python -m pytest -q
 ```
 
 ### What to Expect
+<<<<<<< HEAD
 - **Result**: All tests passing, confirming math transforms, genetic operators, Palace simulation loop, MPI rules, and script integrity.
+=======
+- **Result**: All 34 tests passing, confirming inverse design mathematical inversion, Purcell $T_1$ calculations, multi-terminal connection pad differential capacitance, Qiskit Metal LOM parity, genetic operators, Palace simulation loop, MPI rules, zero hardcoded local paths, and script integrity.
+>>>>>>> Akhshat's_Branch
 
 ---
 

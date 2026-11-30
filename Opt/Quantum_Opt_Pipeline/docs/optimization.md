@@ -66,6 +66,46 @@ python optimize.py \
     --no-palace
 ```
 
+<<<<<<< HEAD
+=======
+### Mode 3: Inverse Design Mode with Multi-Objective Selection
+
+Synthesizes chip geometry directly from high-level circuit specifications:
+
+```bash
+python optimize.py \
+    --output-root optimization_run \
+    --model-checkpoint training_run/training_data/checkpoints/nemo_surrogate.mdlus \
+    --model-data-log training_run/training_data/train_samples.csv \
+    --fq "4.5 GHz" \
+    --alpha "220 MHz" \
+    --coupling-g "15 MHz" \
+    --selection-t1 ">100us" \
+    --selection-ratio ">50, <100" \
+    --include-readout-pad \
+    --show-metrics
+```
+
+### High-Level Python API (`optimize_design`)
+
+The pipeline can also be called programmatically via Python:
+
+```python
+from pipeline import optimize_design
+
+design = optimize_design(
+    params_dict={"fQ": "4.5 GHz", "alpha": "220 MHz", "g": "15 MHz"},
+    selection={"T1": ">100us", "ratio": ">50, <100"},
+    include_readout_pad=True,
+    output_dir="optimization_run"
+)
+
+print("Synthesized Geometry:", design["best_parameters"])
+print("Achieved Frequency:", design["achieved_cQED_metrics"]["fQ_GHz"], "GHz")
+print("Purcell Coherence T1:", design["achieved_cQED_metrics"]["purcell_T1_us"], "us")
+```
+
+>>>>>>> Akhshat's_Branch
 ---
 
 ## Variable Generations & Simultaneous Cleanup

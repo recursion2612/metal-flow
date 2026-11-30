@@ -61,9 +61,12 @@ tutorials/
 
 # File I dont want to show
 src\metal_flow\main_design.ipynb
-.DS_Store
-
 # Some folder I dont want
 electrostatic_output/
 experiments/
 src/metal_flow.egg-info/
+# Optimization runs
+run_*/
+run_400/
+
+.DS_Store

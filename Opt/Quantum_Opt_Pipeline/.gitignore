@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 run_*/
+run_400/
 training_*/
 debug_run.*/
 build/
@@ -15,4 +16,8 @@ optimization_result.json
 !tests/
 !tests/**
 tests/__pycache__/
-*.zip
+results
+
+# College paper submission copy (strictly local, never committed)
+*college*
+*College*
