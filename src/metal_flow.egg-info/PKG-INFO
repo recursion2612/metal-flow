@@ -4,6 +4,7 @@ Version: 0.1.0
 Summary: A series of workflows for quantum chip design
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
+Requires-Dist: h5py>=3.16.0
 Requires-Dist: cdac-quantum-optimizer
 Requires-Dist: ipywidgets>=8.1.8
 Requires-Dist: jupyter>=1.1.1
@@ -11,12 +12,15 @@ Requires-Dist: mph>=1.4.0
 Requires-Dist: numpy>=1.24
 Requires-Dist: nvidia-physicsnemo<3,>=2.2
 Requires-Dist: pandas>=2.0
-Requires-Dist: pyepr-quantum==1.0.1
+Requires-Dist: pyepr-quantum>=1.0.1
 Requires-Dist: pypalace>=0.1.3
 Requires-Dist: pyvista>=0.49.0
-Requires-Dist: quantum-metal[mesh]==0.7.4
+Requires-Dist: pywin32>=312; sys_platform == "win32"
 Requires-Dist: sqdmetal
 Requires-Dist: torch>=2.1
+Requires-Dist: quantum-metal[full]; sys_platform == "win32"
+Requires-Dist: quantum-metal[mesh]; sys_platform == "darwin"
+Requires-Dist: quantum-metal
 
 # metal-flow
 

@@ -1,51 +1,44 @@
-from qiskit_metal.analyses import ScatteringImpedanceSim
+import copy, itertools, json, time, traceback
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
 from qiskit_metal import Dict
+from qiskit_metal.analyses.simulation import ScatteringImpedanceSim
 
 
 class Sweeper_SYZ():
 
+
+    solution_type = 'drivenmodal'
     def __init__(self, solution_type, setup):
         self.setup = setup
-        self.solution_type = solution_type
+        self.solution_type = solution_type if solution_type else self.solution_type 
 
     def extract_syz(self, design, design_name, selection, open_pins, port_list, box_plus_buffer):
 
         em = ScatteringImpedanceSim(design, self.solution_type)
-        
-        em.setup.name = f"{design_name}_setup"
-        ## Test setup 
-        em.setup.freq_ghz = 6.0  # Try to keep this at the center of the swept frequency range for 'fast' sweeps and at the largest frequency for interpolating sweep for the best results
-        em.setup.max_delta_s = 0.1 #0.005  # This is necessary to get good results if interpolating sweep is not working for you
-        em.setup.max_passes = 10
-        em.setup.min_passes = 2
-        em.setup.basis_order = 1 # -1  # Mixed order
 
-        print(em.setup)
-        
-        em.setup.sweep_setup.name = f"{design_name}_sweep"
-        em.setup.sweep_setup.start_ghz = 2.0
-        em.setup.sweep_setup.stop_ghz = 10.0
-        em.setup.sweep_setup.count = 101 # 10001
-        em.setup.sweep_setup.type = "Interpolating"
-        
-        print(em.setup.sweep_setup)
+        # Open HFSS and a project
+        hfss = em.renderer
+        hfss.start()
 
-        em.renderer.start()
-        em.setup.renderer.options['x_buffer_width_mm'] = 0.1
-        em.setup.renderer.options['y_buffer_width_mm'] = 0.1
-        
-        em._render(name = design_name,
-                    selection=selection,
-                    solution_type="drivenmodal",
-                    vars_to_initialize=em.setup.vars,
-                    open_pins=open_pins,
-                    port_list=port_list,
-                    box_plus_buffer=box_plus_buffer)
+        hfss.activate_ansys_design("Test_Design", self.solution_type)
 
+        hfss.options["x_buffer_width_mm"] = 0.1
+        hfss.options["y_buffer_width_mm"] = 0.1
 
+        hfss.clean_active_design()
 
-        em._analyze()
+        hfss.render_design( selection=selection,
+                            open_pins=open_pins,
+                            port_list=port_list,
+                            box_plus_buffer=box_plus_buffer,
+                        )
+        hfss.edit_drivenmodal_setup(self.setup)
 
+        hfss.analyze_sweep(self.setup.sweep_setup.name, self.setup.name)
+    
         result_dict = Dict(S=Dict(Params=None, fig=None), Y=Dict(Params=None, fig=None), Z=Dict(Params=None, fig=None), convergence=Dict(conv_t=None, conv_f=None, text=None))
 
         result_dict.S.Params, result_dict.S.fig = em.renderer.plot_params([f'S{i}1' for i in range(1, len(port_list)+1)] )
@@ -67,7 +60,7 @@ if __name__ == '__main__':
     from metal_flow.design import create_design
     test_design = create_design(FOUR_QUBIT_DESIGN_DICT)
 
-    SYZ=Dict(solution_type='hfss',
+    SYZ=Dict(solution_type='drivenmodal',
                        setup=Dict(freq_ghz=6,
                                   max_delta_s=1,
                                   basis_order=1,
@@ -79,7 +72,7 @@ if __name__ == '__main__':
                                   sweep_setup=Dict(name= 'Sweep',
                                                    start_ghz= 2.0,
                                                     stop_ghz= 10.0,
-                                                    count= 1001,
+                                                    count= 101,
                                                     type= 'Interpolating',
                                                     save_fields= False
                                                   )
@@ -105,13 +98,4 @@ if __name__ == '__main__':
     result_dict.convergence.conv_f.to_csv("test-conv-f.csv")
 
     print(result_dict.convergence.text)
-
-
-
-
-    
-    
-
-
-
 
