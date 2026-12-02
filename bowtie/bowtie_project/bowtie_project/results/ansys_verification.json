@@ -1,0 +1,414 @@
+[
+  {
+    "design": "fp_Q0_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {
+      "Lj": "11nH",
+      "Cj": "2fF"
+    },
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 13,
+    "pad_area_vs_plan_pct": 0.0,
+    "junction_objects": [
+      "JJ_rect_Lj_Q0_rect_jj",
+      "JJ_Lj_Q0_rect_jj_"
+    ]
+  },
+  {
+    "design": "fp_Q1_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {
+      "Lj": "11nH",
+      "Cj": "2fF"
+    },
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 13,
+    "pad_area_vs_plan_pct": 0.0,
+    "junction_objects": [
+      "JJ_rect_Lj_Q1_rect_jj",
+      "JJ_Lj_Q1_rect_jj_"
+    ]
+  },
+  {
+    "design": "fp_Q2_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {
+      "Lj": "11nH",
+      "Cj": "2fF"
+    },
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 13,
+    "pad_area_vs_plan_pct": 0.0,
+    "junction_objects": [
+      "JJ_rect_Lj_Q2_rect_jj",
+      "JJ_Lj_Q2_rect_jj_"
+    ]
+  },
+  {
+    "design": "fp_Q3_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {
+      "Lj": "11nH",
+      "Cj": "2fF"
+    },
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 13,
+    "pad_area_vs_plan_pct": -0.0,
+    "junction_objects": [
+      "JJ_rect_Lj_Q3_rect_jj",
+      "JJ_Lj_Q3_rect_jj_"
+    ]
+  },
+  {
+    "design": "fp_Q4_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {
+      "Lj": "11nH",
+      "Cj": "2fF"
+    },
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 17,
+    "pad_area_vs_plan_pct": 0.0,
+    "junction_objects": [
+      "JJ_rect_Lj_Q4_rect_jj",
+      "JJ_Lj_Q4_rect_jj_"
+    ]
+  },
+  {
+    "design": "fp_Q0_capacitance_q3d",
+    "exists": true,
+    "solution_type": "Q3D Extractor",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 10,
+    "pad_area_vs_plan_pct": 0.0
+  },
+  {
+    "design": "fp_Q1_capacitance_q3d",
+    "exists": true,
+    "solution_type": "Q3D Extractor",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 10,
+    "pad_area_vs_plan_pct": 0.0
+  },
+  {
+    "design": "fp_Q2_capacitance_q3d",
+    "exists": true,
+    "solution_type": "Q3D Extractor",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 10,
+    "pad_area_vs_plan_pct": 0.0
+  },
+  {
+    "design": "fp_Q3_capacitance_q3d",
+    "exists": true,
+    "solution_type": "Q3D Extractor",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 10,
+    "pad_area_vs_plan_pct": -0.0
+  },
+  {
+    "design": "fp_Q4_capacitance_q3d",
+    "exists": true,
+    "solution_type": "Q3D Extractor",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 14,
+    "pad_area_vs_plan_pct": 0.0
+  },
+  {
+    "design": "fp_C02_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": -0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/2",
+    "open_terminations": [
+      "end",
+      "start"
+    ]
+  },
+  {
+    "design": "fp_C13_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": -0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/2",
+    "open_terminations": [
+      "end",
+      "start"
+    ]
+  },
+  {
+    "design": "fp_C04_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": 0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/2",
+    "open_terminations": [
+      "end",
+      "start"
+    ]
+  },
+  {
+    "design": "fp_C41_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": 0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/2",
+    "open_terminations": [
+      "end",
+      "start"
+    ]
+  },
+  {
+    "design": "fp_C24_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": 0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/2",
+    "open_terminations": [
+      "end",
+      "start"
+    ]
+  },
+  {
+    "design": "fp_C43_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": 0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/2",
+    "open_terminations": [
+      "end",
+      "start"
+    ]
+  },
+  {
+    "design": "fp_R0_eigenmode_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": 0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/4",
+    "open_terminations": [
+      "start"
+    ]
+  },
+  {
+    "design": "fp_R1_eigenmode_v2_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": 0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/4",
+    "open_terminations": [
+      "start"
+    ]
+  },
+  {
+    "design": "fp_R2_eigenmode_v2_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": 0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/4",
+    "open_terminations": [
+      "start"
+    ]
+  },
+  {
+    "design": "fp_R3_eigenmode_v2_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": 0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/4",
+    "open_terminations": [
+      "start"
+    ]
+  },
+  {
+    "design": "fp_R4_eigenmode_v2_hfss",
+    "exists": true,
+    "solution_type": "HFSS",
+    "setups": [
+      "Setup"
+    ],
+    "variables": {},
+    "errors": 0,
+    "error_texts": [],
+    "notes": [],
+    "solved": false,
+    "n_objects": 4,
+    "trace_area_vs_expected_pct": -0.0,
+    "trace_bbox_dev_um": 0.0,
+    "line_type": "lambda/2",
+    "open_terminations": [
+      "end",
+      "start"
+    ]
+  }
+]

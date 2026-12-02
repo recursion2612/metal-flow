@@ -1,0 +1,1027 @@
+[
+  {
+    "design": "fp_Q0_eigenmode_hfss",
+    "element": "Q0",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 13,
+    "objects": [
+      "main",
+      "sample_holder",
+      "bus_Q4_wire_Q0",
+      "bus_Q2_wire_Q0",
+      "readout_wire_Q0",
+      "pad_top_Q0",
+      "pad_bot_Q0",
+      "bus_Q4_connector_pad_Q0",
+      "bus_Q2_connector_pad_Q0",
+      "readout_connector_pad_Q0",
+      "JJ_rect_Lj_Q0_rect_jj",
+      "ground_main_plane",
+      "JJ_Lj_Q0_rect_jj_"
+    ],
+    "components": [
+      "Q0"
+    ],
+    "open_terminations": [
+      [
+        "Q0",
+        "bus_Q4"
+      ],
+      [
+        "Q0",
+        "bus_Q2"
+      ],
+      [
+        "Q0",
+        "readout"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 3,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {
+        "Lj": "11 nH",
+        "Cj": "2 fF"
+      }
+    },
+    "created": "2026-11-04 14:56:53",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q0_capacitance_q3d",
+    "element": "Q0",
+    "kind": "capacitive",
+    "setup": "Setup",
+    "n_objects": 10,
+    "objects": [
+      "main",
+      "bus_Q4_wire_Q0",
+      "bus_Q2_wire_Q0",
+      "readout_wire_Q0",
+      "pad_top_Q0",
+      "pad_bot_Q0",
+      "bus_Q4_connector_pad_Q0",
+      "bus_Q2_connector_pad_Q0",
+      "readout_connector_pad_Q0",
+      "ground_main_plane"
+    ],
+    "components": [
+      "Q0"
+    ],
+    "open_terminations": [
+      [
+        "Q0",
+        "bus_Q4"
+      ],
+      [
+        "Q0",
+        "bus_Q2"
+      ],
+      [
+        "Q0",
+        "readout"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "freq_ghz": 4.6,
+      "save_fields": true,
+      "enabled": true,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged_passes": 2,
+      "percent_error": 0.02,
+      "percent_refinement": 30,
+      "auto_increase_solution_order": true,
+      "solution_order": "Highest",
+      "solver_type": "Iterative"
+    },
+    "created": "2026-11-04 14:57:04",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q1_eigenmode_hfss",
+    "element": "Q1",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 13,
+    "objects": [
+      "main",
+      "sample_holder",
+      "readout_wire_Q1",
+      "bus_Q3_wire_Q1",
+      "bus_Q4_wire_Q1",
+      "pad_top_Q1",
+      "pad_bot_Q1",
+      "readout_connector_pad_Q1",
+      "bus_Q3_connector_pad_Q1",
+      "bus_Q4_connector_pad_Q1",
+      "JJ_rect_Lj_Q1_rect_jj",
+      "ground_main_plane",
+      "JJ_Lj_Q1_rect_jj_"
+    ],
+    "components": [
+      "Q1"
+    ],
+    "open_terminations": [
+      [
+        "Q1",
+        "readout"
+      ],
+      [
+        "Q1",
+        "bus_Q3"
+      ],
+      [
+        "Q1",
+        "bus_Q4"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 3,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {
+        "Lj": "11 nH",
+        "Cj": "2 fF"
+      }
+    },
+    "created": "2026-11-04 14:57:23",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q1_capacitance_q3d",
+    "element": "Q1",
+    "kind": "capacitive",
+    "setup": "Setup",
+    "n_objects": 10,
+    "objects": [
+      "main",
+      "readout_wire_Q1",
+      "bus_Q3_wire_Q1",
+      "bus_Q4_wire_Q1",
+      "pad_top_Q1",
+      "pad_bot_Q1",
+      "readout_connector_pad_Q1",
+      "bus_Q3_connector_pad_Q1",
+      "bus_Q4_connector_pad_Q1",
+      "ground_main_plane"
+    ],
+    "components": [
+      "Q1"
+    ],
+    "open_terminations": [
+      [
+        "Q1",
+        "readout"
+      ],
+      [
+        "Q1",
+        "bus_Q3"
+      ],
+      [
+        "Q1",
+        "bus_Q4"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "freq_ghz": 4.8,
+      "save_fields": true,
+      "enabled": true,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged_passes": 2,
+      "percent_error": 0.02,
+      "percent_refinement": 30,
+      "auto_increase_solution_order": true,
+      "solution_order": "Highest",
+      "solver_type": "Iterative"
+    },
+    "created": "2026-11-04 14:57:35",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q2_eigenmode_hfss",
+    "element": "Q2",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 13,
+    "objects": [
+      "main",
+      "sample_holder",
+      "readout_wire_Q2",
+      "bus_Q0_wire_Q2",
+      "bus_Q4_wire_Q2",
+      "pad_top_Q2",
+      "pad_bot_Q2",
+      "readout_connector_pad_Q2",
+      "bus_Q0_connector_pad_Q2",
+      "bus_Q4_connector_pad_Q2",
+      "JJ_rect_Lj_Q2_rect_jj",
+      "ground_main_plane",
+      "JJ_Lj_Q2_rect_jj_"
+    ],
+    "components": [
+      "Q2"
+    ],
+    "open_terminations": [
+      [
+        "Q2",
+        "readout"
+      ],
+      [
+        "Q2",
+        "bus_Q0"
+      ],
+      [
+        "Q2",
+        "bus_Q4"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 3,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {
+        "Lj": "11 nH",
+        "Cj": "2 fF"
+      }
+    },
+    "created": "2026-11-04 14:57:50",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q2_capacitance_q3d",
+    "element": "Q2",
+    "kind": "capacitive",
+    "setup": "Setup",
+    "n_objects": 10,
+    "objects": [
+      "main",
+      "readout_wire_Q2",
+      "bus_Q0_wire_Q2",
+      "bus_Q4_wire_Q2",
+      "pad_top_Q2",
+      "pad_bot_Q2",
+      "readout_connector_pad_Q2",
+      "bus_Q0_connector_pad_Q2",
+      "bus_Q4_connector_pad_Q2",
+      "ground_main_plane"
+    ],
+    "components": [
+      "Q2"
+    ],
+    "open_terminations": [
+      [
+        "Q2",
+        "readout"
+      ],
+      [
+        "Q2",
+        "bus_Q0"
+      ],
+      [
+        "Q2",
+        "bus_Q4"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "freq_ghz": 5.2,
+      "save_fields": true,
+      "enabled": true,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged_passes": 2,
+      "percent_error": 0.02,
+      "percent_refinement": 30,
+      "auto_increase_solution_order": true,
+      "solution_order": "Highest",
+      "solver_type": "Iterative"
+    },
+    "created": "2026-11-04 14:58:03",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q3_eigenmode_hfss",
+    "element": "Q3",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 13,
+    "objects": [
+      "main",
+      "sample_holder",
+      "readout_wire_Q3",
+      "bus_Q1_wire_Q3",
+      "bus_Q4_wire_Q3",
+      "pad_top_Q3",
+      "pad_bot_Q3",
+      "readout_connector_pad_Q3",
+      "bus_Q1_connector_pad_Q3",
+      "bus_Q4_connector_pad_Q3",
+      "JJ_rect_Lj_Q3_rect_jj",
+      "ground_main_plane",
+      "JJ_Lj_Q3_rect_jj_"
+    ],
+    "components": [
+      "Q3"
+    ],
+    "open_terminations": [
+      [
+        "Q3",
+        "readout"
+      ],
+      [
+        "Q3",
+        "bus_Q1"
+      ],
+      [
+        "Q3",
+        "bus_Q4"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 3,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {
+        "Lj": "11 nH",
+        "Cj": "2 fF"
+      }
+    },
+    "created": "2026-11-04 14:58:16",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q3_capacitance_q3d",
+    "element": "Q3",
+    "kind": "capacitive",
+    "setup": "Setup",
+    "n_objects": 10,
+    "objects": [
+      "main",
+      "readout_wire_Q3",
+      "bus_Q1_wire_Q3",
+      "bus_Q4_wire_Q3",
+      "pad_top_Q3",
+      "pad_bot_Q3",
+      "readout_connector_pad_Q3",
+      "bus_Q1_connector_pad_Q3",
+      "bus_Q4_connector_pad_Q3",
+      "ground_main_plane"
+    ],
+    "components": [
+      "Q3"
+    ],
+    "open_terminations": [
+      [
+        "Q3",
+        "readout"
+      ],
+      [
+        "Q3",
+        "bus_Q1"
+      ],
+      [
+        "Q3",
+        "bus_Q4"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "freq_ghz": 5.4,
+      "save_fields": true,
+      "enabled": true,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged_passes": 2,
+      "percent_error": 0.02,
+      "percent_refinement": 30,
+      "auto_increase_solution_order": true,
+      "solution_order": "Highest",
+      "solver_type": "Iterative"
+    },
+    "created": "2026-11-04 14:58:33",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q4_eigenmode_hfss",
+    "element": "Q4",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 17,
+    "objects": [
+      "main",
+      "sample_holder",
+      "bus_Q0_wire_Q4",
+      "bus_Q1_wire_Q4",
+      "bus_Q2_wire_Q4",
+      "bus_Q3_wire_Q4",
+      "readout_wire_Q4",
+      "pad_top_Q4",
+      "pad_bot_Q4",
+      "bus_Q0_connector_pad_Q4",
+      "bus_Q1_connector_pad_Q4",
+      "bus_Q2_connector_pad_Q4",
+      "bus_Q3_connector_pad_Q4",
+      "readout_connector_pad_Q4",
+      "JJ_rect_Lj_Q4_rect_jj",
+      "ground_main_plane",
+      "JJ_Lj_Q4_rect_jj_"
+    ],
+    "components": [
+      "Q4"
+    ],
+    "open_terminations": [
+      [
+        "Q4",
+        "bus_Q0"
+      ],
+      [
+        "Q4",
+        "bus_Q1"
+      ],
+      [
+        "Q4",
+        "bus_Q2"
+      ],
+      [
+        "Q4",
+        "bus_Q3"
+      ],
+      [
+        "Q4",
+        "readout"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 3,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {
+        "Lj": "11 nH",
+        "Cj": "2 fF"
+      }
+    },
+    "created": "2026-11-04 14:58:55",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_Q4_capacitance_q3d",
+    "element": "Q4",
+    "kind": "capacitive",
+    "setup": "Setup",
+    "n_objects": 14,
+    "objects": [
+      "main",
+      "bus_Q0_wire_Q4",
+      "bus_Q1_wire_Q4",
+      "bus_Q2_wire_Q4",
+      "bus_Q3_wire_Q4",
+      "readout_wire_Q4",
+      "pad_top_Q4",
+      "pad_bot_Q4",
+      "bus_Q0_connector_pad_Q4",
+      "bus_Q1_connector_pad_Q4",
+      "bus_Q2_connector_pad_Q4",
+      "bus_Q3_connector_pad_Q4",
+      "readout_connector_pad_Q4",
+      "ground_main_plane"
+    ],
+    "components": [
+      "Q4"
+    ],
+    "open_terminations": [
+      [
+        "Q4",
+        "bus_Q0"
+      ],
+      [
+        "Q4",
+        "bus_Q1"
+      ],
+      [
+        "Q4",
+        "bus_Q2"
+      ],
+      [
+        "Q4",
+        "bus_Q3"
+      ],
+      [
+        "Q4",
+        "readout"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "freq_ghz": 5.0,
+      "save_fields": true,
+      "enabled": true,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged_passes": 2,
+      "percent_error": 0.02,
+      "percent_refinement": 30,
+      "auto_increase_solution_order": true,
+      "solution_order": "Highest",
+      "solver_type": "Iterative"
+    },
+    "created": "2026-11-04 14:59:26",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_C02_eigenmode_hfss",
+    "element": "C02",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_C02",
+      "ground_main_plane"
+    ],
+    "components": [
+      "C02"
+    ],
+    "open_terminations": [
+      [
+        "C02",
+        "start"
+      ],
+      [
+        "C02",
+        "end"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-04 14:59:37",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_C13_eigenmode_hfss",
+    "element": "C13",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_C13",
+      "ground_main_plane"
+    ],
+    "components": [
+      "C13"
+    ],
+    "open_terminations": [
+      [
+        "C13",
+        "start"
+      ],
+      [
+        "C13",
+        "end"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-04 14:59:51",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_C04_eigenmode_hfss",
+    "element": "C04",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_C04",
+      "ground_main_plane"
+    ],
+    "components": [
+      "C04"
+    ],
+    "open_terminations": [
+      [
+        "C04",
+        "start"
+      ],
+      [
+        "C04",
+        "end"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-04 15:00:13",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_C41_eigenmode_hfss",
+    "element": "C41",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_C41",
+      "ground_main_plane"
+    ],
+    "components": [
+      "C41"
+    ],
+    "open_terminations": [
+      [
+        "C41",
+        "start"
+      ],
+      [
+        "C41",
+        "end"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-04 15:00:25",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_C24_eigenmode_hfss",
+    "element": "C24",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_C24",
+      "ground_main_plane"
+    ],
+    "components": [
+      "C24"
+    ],
+    "open_terminations": [
+      [
+        "C24",
+        "start"
+      ],
+      [
+        "C24",
+        "end"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-04 15:00:36",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_C43_eigenmode_hfss",
+    "element": "C43",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_C43",
+      "ground_main_plane"
+    ],
+    "components": [
+      "C43"
+    ],
+    "open_terminations": [
+      [
+        "C43",
+        "start"
+      ],
+      [
+        "C43",
+        "end"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": false,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-04 15:00:46",
+    "note": "created with a duplicate setup (pyEPR default Setup + Setup1); repaired the same session to a single Setup with these setup_values"
+  },
+  {
+    "design": "fp_R0_eigenmode_hfss",
+    "element": "R0",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_R0",
+      "ground_main_plane"
+    ],
+    "components": [
+      "R0"
+    ],
+    "open_terminations": [
+      [
+        "R0",
+        "start"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": true,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-05 18:24:31"
+  },
+  {
+    "design": "fp_R1_eigenmode_v2_hfss",
+    "element": "R1",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_R1",
+      "ground_main_plane"
+    ],
+    "components": [
+      "R1"
+    ],
+    "open_terminations": [
+      [
+        "R1",
+        "start"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": true,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-05 18:24:42"
+  },
+  {
+    "design": "fp_R2_eigenmode_v2_hfss",
+    "element": "R2",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_R2",
+      "ground_main_plane"
+    ],
+    "components": [
+      "R2"
+    ],
+    "open_terminations": [
+      [
+        "R2",
+        "start"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": true,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-05 18:24:52"
+  },
+  {
+    "design": "fp_R3_eigenmode_v2_hfss",
+    "element": "R3",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_R3",
+      "ground_main_plane"
+    ],
+    "components": [
+      "R3"
+    ],
+    "open_terminations": [
+      [
+        "R3",
+        "start"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": true,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-05 18:25:03"
+  },
+  {
+    "design": "fp_R4_eigenmode_v2_hfss",
+    "element": "R4",
+    "kind": "eigenmode",
+    "setup": "Setup",
+    "n_objects": 4,
+    "objects": [
+      "main",
+      "sample_holder",
+      "trace_R4",
+      "ground_main_plane"
+    ],
+    "components": [
+      "R4"
+    ],
+    "open_terminations": [
+      [
+        "R4",
+        "start"
+      ],
+      [
+        "R4",
+        "end"
+      ]
+    ],
+    "setup_values": {
+      "name": "Setup",
+      "reuse_selected_design": false,
+      "reuse_setup": true,
+      "min_freq_ghz": 4,
+      "n_modes": 2,
+      "max_delta_f": 0.1,
+      "max_passes": 40,
+      "min_passes": 2,
+      "min_converged": 2,
+      "pct_refinement": 30,
+      "basis_order": -1,
+      "vars": {}
+    },
+    "created": "2026-11-05 18:25:16"
+  }
+]

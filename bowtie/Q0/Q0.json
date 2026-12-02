@@ -1,0 +1,50 @@
+{
+    "ratio": 63.49446735317777,
+    "parameters": {
+        "fQ": 5.025861905235515,
+        "EC": 233.84959651378853,
+        "EJ": 14.84815557139854,
+        "alpha": -263.5055852865158,
+        "dispersion": 1.000574131011963,
+        "gbus": [
+            -42.499955290311846,
+            -36.10296037910054,
+            38.59617481557226
+        ],
+        "chi_in_MHz": [
+            -0.24445151435875723,
+            -0.5755452676652126,
+            -0.3125330783975572
+        ]
+    },
+    "setup": {
+        "junctions": {
+            "Lj": 11,
+            "Cj": 2
+        },
+        "freq_readout": [
+            6.9
+        ],
+        "freq_bus": [
+            6.0,
+            6.5
+        ]
+    },
+    "run_args": null,
+    "sim_setup": {
+        "name": "Q0_setup",
+        "reuse_selected_design": true,
+        "reuse_setup": true,
+        "freq_ghz": 5.2,
+        "save_fields": true,
+        "enabled": true,
+        "max_passes": 40,
+        "min_passes": 2,
+        "min_converged_passes": 2,
+        "percent_error": 0.02,
+        "percent_refinement": 30,
+        "auto_increase_solution_order": true,
+        "solution_order": "Highest",
+        "solver_type": "Iterative"
+    }
+}

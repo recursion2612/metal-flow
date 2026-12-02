@@ -92,3 +92,15 @@ hs_err_pid*.log
 *.vtu
 *.pvtu
 
+
+# generated simulation output
+electrostatic_output/
+experiments/electrostatic_output/
+experiments/sweep_pad_width/
+experiments/mesh/
+*.vtu
+*.pvtu
+*.msh
+*.aedtplt
+bowtie/Fields/
+*.fld

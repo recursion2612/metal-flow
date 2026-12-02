@@ -1,0 +1,1 @@
+Design rules passed (12 rules ran, no findings).

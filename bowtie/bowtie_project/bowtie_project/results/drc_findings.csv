@@ -1,0 +1,2 @@
+rule,severity,components,location,value,limit,message
+ground-continuity,warning,,"(1.583967313, 0.005499999999999998)",3.0,1.0,"ground plane on layer 1 is split into 3 disconnected regions (mm^2: 107.949, 4.317, 4.266); confirm airbridges or vias tie them together -- this check sees only same-layer metal"

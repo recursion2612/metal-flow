@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "created_by": "frequency_plan.py",
+    "eps_r": 11.9,
+    "h_sub_um": 280.0,
+    "cpw": "10 um / 6 um",
+    "eps_eff": 6.448544040809063,
+    "v_ph_m_per_s": 118056490.26514229,
+    "z0_ohm": 50.04679940434186,
+    "Lj_nH": 11.0,
+    "Cj_fF": 2.0,
+    "mom_h_min_um": 8.0,
+    "mom_to_q3d_scale": 1.0157801229656012,
+    "calibration": {
+      "Q0": {
+        "fQ_q3d": 5.026927706005499,
+        "fQ_mom_raw": 5.065008922004098,
+        "Cq_q3d_fF": 82.82460303008465,
+        "Cq_mom_fF": 81.51659030417403,
+        "ratio": 1.0160459695508588,
+        "n_panels": 5715,
+        "lj": 11.0,
+        "fr": 6.9,
+        "fQ_pred_from_Q1": 5.029069524478284
+      },
+      "Q1": {
+        "fQ_q3d": 5.3979085029917515,
+        "fQ_mom_raw": 5.437642266329051,
+        "Cq_q3d_fF": 83.8254333645578,
+        "Cq_mom_fF": 82.54481036282587,
+        "ratio": 1.0155142763803435,
+        "n_panels": 5941,
+        "lj": 9.5,
+        "fr": 6.3,
+        "fQ_pred_from_Q0": 5.397546494457628
+      }
+    },
+    "bands_ghz": {
+      "qubit": [
+        4.5,
+        5.5
+      ],
+      "coupler": [
+        5.6,
+        6.6
+      ],
+      "resonator": [
+        6.7,
+        7.7
+      ]
+    },
+    "pad_rule": "pad_width, pad_height = s * (450 um, 100 um); s solved per qubit",
+    "open_end_um": 5.5,
+    "line_n": {
+      "C02": 2,
+      "C13": 2,
+      "C04": 2,
+      "C41": 2,
+      "C24": 2,
+      "C43": 2,
+      "R0": 4,
+      "R1": 4,
+      "R2": 4,
+      "R3": 4,
+      "R4": 2
+    },
+    "line_types": "couplers lambda/2 (open-open); R0-R3 lambda/4 (open at claw, shorted CLT stub); R4 lambda/2 (open at claw, unbonded launchpad)"
+  },
+  "plan": {
+    "Q0": {
+      "klass": "qubit",
+      "f_pred_ghz": 4.601336960396624,
+      "target_ghz": 4.6,
+      "pad_width_um": 568,
+      "pad_height_um": 126,
+      "fQ_ghz": 4.601336960396624,
+      "EC_mhz": 194.15613702681492,
+      "EJ_ghz": 14.860136362234124,
+      "alpha_mhz": -216.0204875015538,
+      "EJ_over_EC": 76.53704173245778,
+      "g_readout_mhz": 81.1530241100618,
+      "chi_readout_mhz": 0.5582506981835603,
+      "g_bus_mhz": [
+        51.21938874628528,
+        54.019339307735706
+      ],
+      "in_band": true,
+      "margin_to_band_edge_mhz": 101.33696039662432
+    },
+    "Q1": {
+      "klass": "qubit",
+      "f_pred_ghz": 4.805043520743947,
+      "target_ghz": 4.8,
+      "pad_width_um": 528,
+      "pad_height_um": 117,
+      "fQ_ghz": 4.805043520743947,
+      "EC_mhz": 212.64496209490036,
+      "EJ_ghz": 14.860136362234124,
+      "alpha_mhz": -238.00918188819347,
+      "EJ_over_EC": 69.88238148619887,
+      "g_readout_mhz": 89.41975772684282,
+      "chi_readout_mhz": 0.7406102721709881,
+      "g_bus_mhz": [
+        57.899974455829685,
+        60.00643471020443
+      ],
+      "in_band": true,
+      "margin_to_band_edge_mhz": 305.04352074394706
+    },
+    "Q2": {
+      "klass": "qubit",
+      "f_pred_ghz": 5.196127191932922,
+      "target_ghz": 5.2,
+      "pad_width_um": 459,
+      "pad_height_um": 102,
+      "fQ_ghz": 5.196127191932922,
+      "EC_mhz": 250.77764370080078,
+      "EJ_ghz": 14.860136362234124,
+      "alpha_mhz": -284.0521853758993,
+      "EJ_over_EC": 59.25622452998059,
+      "g_readout_mhz": 103.47740980870749,
+      "chi_readout_mhz": 1.1486424551653227,
+      "g_bus_mhz": [
+        60.488462584791016,
+        71.78013418279077
+      ],
+      "in_band": true,
+      "margin_to_band_edge_mhz": 303.87280806707827
+    },
+    "Q3": {
+      "klass": "qubit",
+      "f_pred_ghz": 5.401929606883198,
+      "target_ghz": 5.4,
+      "pad_width_um": 428,
+      "pad_height_um": 95,
+      "fQ_ghz": 5.401929606883198,
+      "EC_mhz": 272.2659011635442,
+      "EJ_ghz": 14.860136362234124,
+      "alpha_mhz": -310.4071978254753,
+      "EJ_over_EC": 54.57949856639582,
+      "g_readout_mhz": 111.42638458051336,
+      "chi_readout_mhz": 1.4446426589564254,
+      "g_bus_mhz": [
+        66.41942230553981,
+        79.50320038040483
+      ],
+      "in_band": true,
+      "margin_to_band_edge_mhz": 98.07039311680211
+    },
+    "Q4": {
+      "klass": "qubit",
+      "f_pred_ghz": 4.998939293517423,
+      "target_ghz": 5.0,
+      "pad_width_um": 475,
+      "pad_height_um": 106,
+      "fQ_ghz": 4.998939293517423,
+      "EC_mhz": 231.11297426292248,
+      "EJ_ghz": 14.860136362234124,
+      "alpha_mhz": -260.1921748669019,
+      "EJ_over_EC": 64.2981485986533,
+      "g_readout_mhz": 72.56261117921088,
+      "chi_readout_mhz": 0.524593624599848,
+      "g_bus_mhz": [
+        52.124467371135054,
+        53.61201652529374,
+        67.03632758821934,
+        70.4452242201715
+      ],
+      "in_band": true,
+      "margin_to_band_edge_mhz": 498.9392935174228
+    },
+    "C02": {
+      "klass": "coupler",
+      "target_ghz": 6.05,
+      "line_n": 2,
+      "line_type": "lambda/2",
+      "total_length_mm": 9.146,
+      "drawn_length_mm": 9.146,
+      "rendered_length_mm": 9.146,
+      "unfilleted_corners": 0,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q0.bus_Q2",
+          "stub_um": 141.0,
+          "c_end_fF": 23.34228654400165,
+          "cap_um": 137.8238374880529,
+          "total_um": 278.8238374880529
+        },
+        {
+          "kind": "qubit claw",
+          "where": "Q2.bus_Q0",
+          "stub_um": 195.5,
+          "c_end_fF": 23.133972727555513,
+          "cap_um": 136.59544750519873,
+          "total_um": 332.09544750519876
+        }
+      ],
+      "dL_total_um": 610.9192849932517,
+      "f_pred_ghz": 6.04988556412066,
+      "f_isolated_route_ghz": 6.446242779575313,
+      "original_length_mm": 10.0,
+      "original_f_isolated_ghz": 5.896338540862167,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 449.8855641206605
+    },
+    "C13": {
+      "klass": "coupler",
+      "target_ghz": 6.35,
+      "line_n": 2,
+      "line_type": "lambda/2",
+      "total_length_mm": 8.647,
+      "drawn_length_mm": 8.647000000000002,
+      "rendered_length_mm": 8.647000000000002,
+      "unfilleted_corners": 0,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q1.bus_Q3",
+          "stub_um": 161.00000000000003,
+          "c_end_fF": 23.59111130754981,
+          "cap_um": 139.28156950611384,
+          "total_um": 300.2815695061139
+        },
+        {
+          "kind": "qubit claw",
+          "where": "Q3.bus_Q1",
+          "stub_um": 211.00000000000009,
+          "c_end_fF": 23.292279579721527,
+          "cap_um": 137.5198272092826,
+          "total_um": 348.51982720928265
+        }
+      ],
+      "dL_total_um": 648.8013967153965,
+      "f_pred_ghz": 6.349989916246309,
+      "f_isolated_route_ghz": 6.817769130581097,
+      "original_length_mm": 10.0,
+      "original_f_isolated_ghz": 5.896338540862167,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 250.0100837536907
+    },
+    "C04": {
+      "klass": "coupler",
+      "target_ghz": 5.75,
+      "line_n": 2,
+      "line_type": "lambda/2",
+      "total_length_mm": 9.66,
+      "drawn_length_mm": 9.66,
+      "rendered_length_mm": 9.66,
+      "unfilleted_corners": 0,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q0.bus_Q4",
+          "stub_um": 141.0,
+          "c_end_fF": 23.60606465470023,
+          "cap_um": 139.3882762791505,
+          "total_um": 280.3882762791505
+        },
+        {
+          "kind": "qubit claw",
+          "where": "Q4.bus_Q0",
+          "stub_um": 187.5,
+          "c_end_fF": 23.269557147667783,
+          "cap_um": 137.40363659777927,
+          "total_um": 324.90363659777927
+        }
+      ],
+      "dL_total_um": 605.2919128769297,
+      "f_pred_ghz": 5.750274384162935,
+      "f_isolated_route_ghz": 6.10363407430164,
+      "original_length_mm": 10.0,
+      "original_f_isolated_ghz": 5.896338540862167,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 150.2743841629357
+    },
+    "C41": {
+      "klass": "coupler",
+      "target_ghz": 5.9,
+      "line_n": 2,
+      "line_type": "lambda/2",
+      "total_length_mm": 9.381,
+      "drawn_length_mm": 9.381000000000002,
+      "rendered_length_mm": 9.381000000000002,
+      "unfilleted_corners": 0,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q1.bus_Q4",
+          "stub_um": 161.00000000000003,
+          "c_end_fF": 23.349478351715454,
+          "cap_um": 137.8706790363247,
+          "total_um": 298.87067903632476
+        },
+        {
+          "kind": "qubit claw",
+          "where": "Q4.bus_Q1",
+          "stub_um": 187.5,
+          "c_end_fF": 23.34108243704774,
+          "cap_um": 137.821165920906,
+          "total_um": 325.32116592090597
+        }
+      ],
+      "dL_total_um": 624.1918449572307,
+      "f_pred_ghz": 5.8997614485845435,
+      "f_isolated_route_ghz": 6.2849494391579155,
+      "original_length_mm": 10.0,
+      "original_f_isolated_ghz": 5.896338540862167,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 299.7614485845439
+    },
+    "C24": {
+      "klass": "coupler",
+      "target_ghz": 6.2,
+      "line_n": 2,
+      "line_type": "lambda/2",
+      "total_length_mm": 8.862,
+      "drawn_length_mm": 8.862,
+      "rendered_length_mm": 8.862,
+      "unfilleted_corners": 0,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q2.bus_Q4",
+          "stub_um": 195.5,
+          "c_end_fF": 23.36762238035118,
+          "cap_um": 137.968680685991,
+          "total_um": 333.468680685991
+        },
+        {
+          "kind": "qubit claw",
+          "where": "Q4.bus_Q2",
+          "stub_um": 187.5,
+          "c_end_fF": 23.292636177774646,
+          "cap_um": 137.52655069804484,
+          "total_um": 325.02655069804484
+        }
+      ],
+      "dL_total_um": 658.4952313840358,
+      "f_pred_ghz": 6.200123386227457,
+      "f_isolated_route_ghz": 6.652569044581444,
+      "original_length_mm": 10.0,
+      "original_f_isolated_ghz": 5.896338540862167,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 399.8766137725429
+    },
+    "C43": {
+      "klass": "coupler",
+      "target_ghz": 6.5,
+      "line_n": 2,
+      "line_type": "lambda/2",
+      "total_length_mm": 8.407,
+      "drawn_length_mm": 8.407,
+      "rendered_length_mm": 8.407,
+      "unfilleted_corners": 0,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q3.bus_Q4",
+          "stub_um": 211.00000000000009,
+          "c_end_fF": 23.33689785060478,
+          "cap_um": 137.77811945274482,
+          "total_um": 348.77811945274493
+        },
+        {
+          "kind": "qubit claw",
+          "where": "Q4.bus_Q3",
+          "stub_um": 187.5,
+          "c_end_fF": 23.353996911184712,
+          "cap_um": 137.87891717246455,
+          "total_um": 325.3789171724645
+        }
+      ],
+      "dL_total_um": 674.1570366252095,
+      "f_pred_ghz": 6.500079768966043,
+      "f_isolated_route_ghz": 7.012146012422326,
+      "original_length_mm": 10.0,
+      "original_f_isolated_ghz": 5.896338540862167,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 99.92023103395641
+    },
+    "R0": {
+      "klass": "resonator",
+      "target_ghz": 6.8,
+      "line_n": 4,
+      "line_type": "lambda/4",
+      "total_length_mm": 3.74,
+      "drawn_length_mm": 3.74,
+      "rendered_length_mm": 3.7824911636473053,
+      "unfilleted_corners": 1,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q0.readout",
+          "stub_um": 141.0,
+          "c_end_fF": 23.416808182200473,
+          "cap_um": 138.23923351285634,
+          "total_um": 279.23923351285634
+        },
+        {
+          "kind": "CLT shorted stub",
+          "where": "CLT_Q0",
+          "stub_um": 278.96902001295064,
+          "c_end_fF": 0.0,
+          "cap_um": 0.0,
+          "total_um": 278.96902001295064
+        }
+      ],
+      "dL_total_um": 558.208253525807,
+      "f_pred_ghz": 6.799393307336332,
+      "f_isolated_route_ghz": 7.7914972055709875,
+      "original_length_mm": 22.0,
+      "original_f_isolated_ghz": 2.6817611708950593,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 99.39330733633156
+    },
+    "R1": {
+      "klass": "resonator",
+      "target_ghz": 7.0,
+      "line_n": 4,
+      "line_type": "lambda/4",
+      "total_length_mm": 3.595,
+      "drawn_length_mm": 3.5950000000000006,
+      "rendered_length_mm": 3.6374911636473057,
+      "unfilleted_corners": 1,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q1.readout",
+          "stub_um": 161.00000000000003,
+          "c_end_fF": 23.52891905541437,
+          "cap_um": 138.89297987386837,
+          "total_um": 299.8929798738684
+        },
+        {
+          "kind": "CLT shorted stub",
+          "where": "CLT_Q1",
+          "stub_um": 278.96902001295064,
+          "c_end_fF": 0.0,
+          "cap_um": 0.0,
+          "total_um": 278.96902001295064
+        }
+      ],
+      "dL_total_um": 578.861999886819,
+      "f_pred_ghz": 6.99991708985473,
+      "f_isolated_route_ghz": 8.101617939895439,
+      "original_length_mm": 22.0,
+      "original_f_isolated_ghz": 2.6817611708950593,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 299.9170898547296
+    },
+    "R2": {
+      "klass": "resonator",
+      "target_ghz": 7.4,
+      "line_n": 4,
+      "line_type": "lambda/4",
+      "total_length_mm": 3.165,
+      "drawn_length_mm": 3.165,
+      "rendered_length_mm": 3.3774558182365264,
+      "unfilleted_corners": 5,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q2.readout",
+          "stub_um": 195.5,
+          "c_end_fF": 23.0660788734338,
+          "cap_um": 136.1518104377118,
+          "total_um": 331.6518104377118
+        },
+        {
+          "kind": "CLT shorted stub",
+          "where": "CLT_Q2",
+          "stub_um": 278.96902001295064,
+          "c_end_fF": 0.0,
+          "cap_um": 0.0,
+          "total_um": 278.96902001295064
+        }
+      ],
+      "dL_total_um": 610.6208304506624,
+      "f_pred_ghz": 7.400590601988843,
+      "f_isolated_route_ghz": 8.724359451336479,
+      "original_length_mm": 22.0,
+      "original_f_isolated_ghz": 2.6817611708950593,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 299.4093980111572
+    },
+    "R3": {
+      "klass": "resonator",
+      "target_ghz": 7.6,
+      "line_n": 4,
+      "line_type": "lambda/4",
+      "total_length_mm": 3.213,
+      "drawn_length_mm": 3.2130000000000005,
+      "rendered_length_mm": 3.2554911636473056,
+      "unfilleted_corners": 1,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q3.readout",
+          "stub_um": 210.99999999999986,
+          "c_end_fF": 23.29250372801316,
+          "cap_um": 137.47837068028454,
+          "total_um": 348.4783706802844
+        },
+        {
+          "kind": "CLT shorted stub",
+          "where": "CLT_Q3",
+          "stub_um": 278.96902001295064,
+          "c_end_fF": 0.0,
+          "cap_um": 0.0,
+          "total_um": 278.96902001295064
+        }
+      ],
+      "dL_total_um": 627.4473906932351,
+      "f_pred_ghz": 7.600975949849432,
+      "f_isolated_route_ghz": 9.050660086203683,
+      "original_length_mm": 22.0,
+      "original_f_isolated_ghz": 2.6817611708950593,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 99.02405015056814
+    },
+    "R4": {
+      "klass": "resonator",
+      "target_ghz": 7.2,
+      "line_n": 2,
+      "line_type": "lambda/2",
+      "total_length_mm": 7.339,
+      "drawn_length_mm": 7.339000000000003,
+      "rendered_length_mm": 7.508964654589224,
+      "unfilleted_corners": 4,
+      "end_corrections": [
+        {
+          "kind": "qubit claw",
+          "where": "Q4.readout",
+          "stub_um": 264.0,
+          "c_end_fF": 23.445632131005027,
+          "cap_um": 138.39509886246026,
+          "total_um": 402.39509886246026
+        },
+        {
+          "kind": "launchpad (unbonded)",
+          "where": "r4_lp",
+          "stub_um": 30.0,
+          "c_end_fF": 43.5782544209771,
+          "cap_um": 256.6449315110037,
+          "total_um": 286.6449315110037
+        }
+      ],
+      "dL_total_um": 689.0400303734639,
+      "f_pred_ghz": 7.200318541027986,
+      "f_isolated_route_ghz": 7.849537576821968,
+      "original_length_mm": 22.0,
+      "original_f_isolated_ghz": 2.6817611708950593,
+      "in_band": true,
+      "margin_to_band_edge_mhz": 499.681458972014
+    }
+  }
+}

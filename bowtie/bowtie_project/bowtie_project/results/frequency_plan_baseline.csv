@@ -1,0 +1,17 @@
+element,klass,line_type,target_ghz,predicted_ghz,pad_width_um,pad_height_um,total_length_mm,rendered_length_mm,isolated_route_ghz,EC_mhz,alpha_mhz
+Q0,qubit,,4.6,4.6013,568.0,126.0,,,,194.2,-216.0
+Q1,qubit,,4.8,4.805,528.0,117.0,,,,212.6,-238.0
+Q4,qubit,,5.0,4.9989,475.0,106.0,,,,231.1,-260.2
+Q2,qubit,,5.2,5.1961,459.0,102.0,,,,250.8,-284.1
+Q3,qubit,,5.4,5.4019,428.0,95.0,,,,272.3,-310.4
+C04,coupler,lambda/2,5.75,5.7503,,,9.66,9.66,6.1036,,
+C41,coupler,lambda/2,5.9,5.8998,,,9.381,9.381,6.2849,,
+C02,coupler,lambda/2,6.05,6.0499,,,9.146,9.146,6.4462,,
+C24,coupler,lambda/2,6.2,6.2001,,,8.862,8.862,6.6526,,
+C13,coupler,lambda/2,6.35,6.35,,,8.647,8.647,6.8178,,
+C43,coupler,lambda/2,6.5,6.5001,,,8.407,8.407,7.0121,,
+R0,resonator,lambda/4,6.8,6.8002,,,3.782,3.782,7.7925,,
+R1,resonator,lambda/4,7.0,7.0007,,,3.637,3.637,8.1027,,
+R4,resonator,lambda/2,7.2,7.2003,,,7.509,7.509,7.8495,,
+R2,resonator,lambda/4,7.4,7.3996,,,3.378,3.378,8.723,,
+R3,resonator,lambda/4,7.6,7.6,,,3.256,3.256,9.0492,,
