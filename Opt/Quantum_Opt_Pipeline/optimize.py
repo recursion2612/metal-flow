@@ -3,7 +3,7 @@
 import argparse
 
 from pipeline import run_pipeline
-from src.cad import create_transmon_design
+from src.cad import create_transmon_design, resolve_transmon_type
 from src.palace import DEFAULT_PALACE_PATH, default_mpi_procs
 
 
@@ -115,9 +115,106 @@ def main() -> None:
         default=False,
         help="Optimize over extended 10-parameter physical relationship graph (pad, junction, chip thickness, pocket, and readout coupler)",
     )
+    parser.add_argument(
+        "--transmon-type",
+        choices=["auto", "pocket", "grounded", "circular"],
+        default=None,
+        help="Transmon qubit geometry type ('auto' selects from --num-connections)",
+    )
+    parser.add_argument(
+        "--num-connections",
+        type=int,
+        default=None,
+        help="Number of resonator/coupler connections (triggers auto transmon selection when --transmon-type is omitted or 'auto')",
+    )
+    parser.add_argument(
+        "--num-qubits",
+        type=int,
+        default=1,
+        help="Number of qubits to optimize on a chip (1 to 9, with non-colliding frequencies)",
+    )
+    parser.add_argument(
+        "--connections",
+        type=str,
+        default=None,
+        help="Comma-separated connection counts per qubit for multi-qubit mode (e.g. '1,3,2,4,5,4,2,3,1')",
+    )
+    parser.add_argument(
+        "--target-frequencies",
+        type=str,
+        default=None,
+        help="Comma-separated distinct target frequencies in GHz for multi-qubit mode",
+    )
+    parser.add_argument(
+        "--min-detuning-mhz",
+        type=float,
+        default=50.0,
+        help="Minimum allowed pairwise frequency separation in MHz for multi-qubit optimization (default: 50 MHz)",
+    )
+    parser.add_argument(
+        "--auto-resolve-collisions",
+        action="store_true",
+        default=False,
+        help="Automatically re-allocate colliding user frequencies to staggered distinct frequencies",
+    )
+    parser.add_argument(
+        "--palace-calibrate",
+        action="store_true",
+        default=False,
+        help="Run a single-solve AWS Palace FEM check per qubit to analytically calibrate Lj in multi-qubit mode",
+    )
+    parser.add_argument(
+        "--active-learning-rounds",
+        type=int,
+        default=0,
+        help="Number of uncertainty-driven active learning refinement rounds per qubit in multi-qubit mode",
+    )
     args = parser.parse_args()
 
     from show_metrics import print_metrics
+
+    if args.num_qubits > 1:
+        from src.multi_qubit import optimize_multi_qubit_chip, print_multi_qubit_report
+
+        conn_list = (
+            [int(x.strip()) for x in args.connections.split(",") if x.strip()]
+            if args.connections
+            else None
+        )
+        freq_list = (
+            [float(x.strip()) for x in args.target_frequencies.split(",") if x.strip()]
+            if args.target_frequencies
+            else None
+        )
+        summary = optimize_multi_qubit_chip(
+            num_qubits=args.num_qubits,
+            connections=conn_list,
+            target_frequencies_ghz=freq_list,
+            min_detuning_mhz=args.min_detuning_mhz,
+            output_root=args.output_root,
+            pop_size=args.population,
+            generations=args.generations,
+            target_tolerance=args.target_tolerance,
+            use_palace=args.use_palace,
+            palace_bin=args.palace_bin,
+            palace_mpi_procs=args.mpi_procs,
+            auto_resolve_collisions=args.auto_resolve_collisions,
+            palace_calibrate=args.palace_calibrate,
+            active_learning_rounds=args.active_learning_rounds,
+            extended_params=args.extended_params,
+        )
+        print_multi_qubit_report(summary)
+        return
+
+    requested_type = args.transmon_type
+    if requested_type is None:
+        requested_type = "auto" if args.num_connections is not None else "pocket"
+
+    resolved_type = resolve_transmon_type(
+        transmon_type=requested_type,
+        num_connections=args.num_connections,
+        include_readout_pad=args.include_readout_pad,
+    )
 
     if args.fq is not None:
         from pipeline import optimize_design
@@ -147,10 +244,16 @@ def main() -> None:
             palace_elites=args.palace_elites,
             include_readout_pad=args.include_readout_pad,
             extended_params=args.extended_params,
+            transmon_type=resolved_type,
+            num_connections=args.num_connections,
         )
         result = design._optimization_result
     else:
-        design = create_transmon_design(include_readout_pad=args.include_readout_pad)
+        design = create_transmon_design(
+            include_readout_pad=args.include_readout_pad,
+            transmon_type=resolved_type,
+            num_connections=args.num_connections,
+        )
         result = run_pipeline(
             design=design,
             output_root=args.output_root,
@@ -167,6 +270,8 @@ def main() -> None:
             use_palace=args.use_palace,
             palace_elites=args.palace_elites,
             extended_params=args.extended_params,
+            transmon_type=resolved_type,
+            num_connections=args.num_connections,
         )
 
     print("\n")

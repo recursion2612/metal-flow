@@ -23,11 +23,19 @@ from .genetic_algorithm import (
     produce_next_generation,
 )
 from .cad import (
+    TRANSMON_SPECS,
+    TRANSMON_TYPES,
     SqdmetalCapacitanceRunner,
+    create_multi_qubit_design,
     create_transmon_design,
     export_qiskit_metal_gmsh,
+    extract_patch_crosstalk_matrix,
     extract_transmon_c_sigma,
     extract_transmon_hamiltonian_lom,
+    get_transmon_param_spec,
+    normalize_transmon_type,
+    resolve_transmon_type,
+    select_transmon_type,
 )
 from .inverse_design import (
     parse_frequency,
@@ -40,6 +48,18 @@ from .inverse_design import (
     invert_hamiltonian,
     compute_purcell_t1,
     compute_inverse_cost,
+)
+from .multi_qubit import (
+    MAX_QUBITS,
+    allocate_distinct_frequencies,
+    calibrate_lj_from_palace,
+    compare_qubit_frequencies,
+    default_processor_topology,
+    estimate_zz_crosstalk_khz,
+    optimize_multi_qubit_chip,
+    print_multi_qubit_report,
+    validate_distinct_frequencies,
+    verify_coupled_patch_palace,
 )
 
 __all__ = [
@@ -56,11 +76,19 @@ __all__ = [
     "crossover_sbx",
     "mutate_polynomial",
     "produce_next_generation",
+    "TRANSMON_SPECS",
+    "TRANSMON_TYPES",
     "SqdmetalCapacitanceRunner",
+    "create_multi_qubit_design",
     "create_transmon_design",
     "export_qiskit_metal_gmsh",
+    "extract_patch_crosstalk_matrix",
     "extract_transmon_c_sigma",
     "extract_transmon_hamiltonian_lom",
+    "get_transmon_param_spec",
+    "normalize_transmon_type",
+    "resolve_transmon_type",
+    "select_transmon_type",
     "parse_frequency",
     "parse_energy",
     "parse_coupling",
@@ -71,5 +99,15 @@ __all__ = [
     "invert_hamiltonian",
     "compute_purcell_t1",
     "compute_inverse_cost",
+    "MAX_QUBITS",
+    "allocate_distinct_frequencies",
+    "calibrate_lj_from_palace",
+    "compare_qubit_frequencies",
+    "default_processor_topology",
+    "estimate_zz_crosstalk_khz",
+    "optimize_multi_qubit_chip",
+    "print_multi_qubit_report",
+    "validate_distinct_frequencies",
+    "verify_coupled_patch_palace",
 ]
 

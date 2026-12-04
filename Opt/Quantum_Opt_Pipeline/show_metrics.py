@@ -49,6 +49,9 @@ def print_metrics(data: dict, title: str = "QUANTUM CHIP OPTIMIZATION PERFORMANC
     eval_source = data.get("result_source", "Surrogate evaluation")
     
     print(f"│ Status          : {conv_str:<60} │")
+    if data.get("transmon_type"):
+        t_info = f"{data.get('transmon_type')} (connections={data.get('num_connections')})"
+        print(f"│ Transmon Type   : {t_info:<60} │")
     print(f"│ Generations Run : {gens:<24} │ Population Size : {pop:<19} │")
     print(f"│ Evaluation Mode : {eval_source:<60} │")
     print("├" + "─" * (width - 2) + "┤")
@@ -154,6 +157,18 @@ def print_metrics(data: dict, title: str = "QUANTUM CHIP OPTIMIZATION PERFORMANC
             print(f"│ Transmon Pad Height (h_pad)            │ {val:10.2f} um         │   20.0 -   80.0 um        │")
         elif "pad_gap" in name_lower or "pocket_gap" in name_lower:
             print(f"│ Pocket Etch Gap (g_gap)                │ {val:10.2f} um         │   10.0 -   40.0 um        │")
+        elif "cross_width" in name_lower:
+            print(f"│ Cross Arm Width (w_cross)              │ {val:10.2f} um         │   15.0 -   35.0 um        │")
+        elif "cross_length" in name_lower:
+            print(f"│ Cross Arm Length (L_cross)             │ {val:10.2f} um         │  100.0 -  240.0 um        │")
+        elif "cross_gap" in name_lower:
+            print(f"│ Cross Ground Gap (g_cross)             │ {val:10.2f} um         │   12.0 -   36.0 um        │")
+        elif "rad_o" in name_lower:
+            print(f"│ Concentric Outer Radius (r_o)          │ {val:10.2f} um         │  200.0 -  320.0 um        │")
+        elif "rad_i" in name_lower:
+            print(f"│ Concentric Inner Radius (r_i)          │ {val:10.2f} um         │   70.0 -  130.0 um        │")
+        elif name_lower.endswith(".gap") or name_lower == "gap":
+            print(f"│ Concentric Annular Gap (g_ring)        │ {val:10.2f} um         │   15.0 -   45.0 um        │")
         elif "lj" in name_lower:
             lj_nh = val * 1e9 if val < 1e-3 else val
             print(f"│ Josephson Inductance (Lj)              │ {lj_nh:10.3f} nH         │    6.0 -   14.0 nH        │")

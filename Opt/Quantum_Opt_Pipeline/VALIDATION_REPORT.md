@@ -1,6 +1,8 @@
-# Quantum Chip Optimization: 400-Sample Pass & Surrogate Validation Report
+# Quantum Chip Optimization: Surrogate Validation & Benchmark Report
 
-## 1. Executive Summary
+> **Latest Multi-Type `v3`, 1,000-Sample Test Bed & Generalization Audit (Dec 2026):** See **[`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)** for the fresh **1,000-sample `pocket` test bed** ($0.93\%$ mean / $3.34\%$ max holdout $E_c$ error across $N=200$, $58.0\% \le 1\%$, $94.5\% \le 2\%$, $100.0\% \le 5\%$, $R^2 = 0.9971$ deterministic / $0.9987$ MC-mean, `0` leaked duplicates, `0.21%–2.06%` live Palace checks across `1, 4, 5, 6` pads), alongside `grounded` (`0.68%` mean err) & `circular` (`1.11%` mean err), live single-qubit validation (`0.07%` $E_j$ / `0.76%` $E_c$ err on [optimization_run/optimization_result.json](optimization_run/optimization_result.json)), 9-qubit single-solve $L_j$ calibration, 2-qubit planar patch crosstalk, and `47 / 47` passing pytest checks. The sections below archive the initial 400-sample single-type `pocket` pass (`run_400`).
+
+## 1. Executive Summary (Initial 400-Sample Pocket Baseline)
 
 This report documents the end-to-end execution of the 400-sample pass for the quantum chip surrogate model, including dataset synthesis, GNN surrogate model training, holdout evaluation, and physical validation against live AWS Palace 3D finite-element (FEM) electromagnetic simulations.
 

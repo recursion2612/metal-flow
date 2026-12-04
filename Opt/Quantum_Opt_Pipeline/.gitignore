@@ -4,6 +4,8 @@ __pycache__/
 run_*/
 run_400/
 training_*/
+chip_*_run/
+temp.sh
 debug_run.*/
 build/
 *.egg-info/
@@ -15,6 +17,7 @@ optimization_result.json
 *.DS_Store
 !tests/
 !tests/**
+!docs/TEST_REPORT.md
 tests/__pycache__/
 
 # College paper submission copy (strictly local, never committed)

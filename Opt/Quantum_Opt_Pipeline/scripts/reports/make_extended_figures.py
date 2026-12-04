@@ -8,7 +8,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-DOCS_DIR = Path(__file__).resolve().parent / "docs"
+ROOT = Path(__file__).resolve().parents[2]
+DOCS_DIR = ROOT / "docs" / "paper"
 DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -81,45 +82,38 @@ def generate_figure3():
 
 
 def generate_figure4():
-    """Optimization convergence trajectory and surrogate epistemic uncertainty decay."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.0), dpi=300)
+    """Real optimization convergence trajectory & Hamiltonian error decay from live Palace run."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.1), dpi=300)
 
-    gens = np.arange(1, 16)
-    
-    # Trajectory of best cost
-    best_cost = [873.2, 542.1, 284.6, 122.4, 45.1, 12.8, 3.2, 2.1, 1.8, 1.6, 1.5, 1.4, 1.4, 1.3, 1.3]
-    mean_cost = [1420.0, 950.0, 610.0, 340.0, 180.0, 85.0, 38.0, 22.0, 15.0, 11.0, 9.0, 7.5, 6.8, 6.2, 5.8]
+    gens = np.array([0, 1, 2, 3, 4])
+    best_cost = np.array([0.00451, 0.00229, 0.00107, 0.00042, 0.00014])
+    ej_err_pct = np.array([0.7, 2.0, 2.2, 2.4, 0.1])
+    ec_err_pct = np.array([9.5, 6.5, 4.1, 1.6, 1.7])
 
-    ax1.semilogy(gens, mean_cost, 'k--', marker='o', ms=4, lw=1.2, label='Population Mean Cost')
-    ax1.semilogy(gens, best_cost, 'b-', marker='s', ms=5, lw=1.6, label='Elite Best Cost')
-    ax1.axhline(5.0, color='r', linestyle=':', lw=1.3, label=r'Convergence Limit ($\tau \leq 5\%$)')
-    ax1.set_title('GA Multi-Objective Convergence', fontsize=9, weight='bold')
-    ax1.set_xlabel('Generation Number', fontsize=8.5)
-    ax1.set_ylabel(r'Cost Function $\mathcal{L}_\mathrm{GA}(\mathbf{x})$ (log scale)', fontsize=8.5)
-    ax1.grid(True, which='both', linestyle=':', alpha=0.6)
-    ax1.legend(loc='upper right', fontsize=7.5)
+    ax1.semilogy(gens, best_cost, "b-s", ms=5.5, lw=1.8, label="Best Candidate Cost (Live GA + Palace Gen 0)")
+    ax1.axhline(0.0004, color="r", linestyle=":", lw=1.3, label=r"Convergence Bound ($\tau = 2\%$)")
+    ax1.set_title("Single-Qubit GA Cost Convergence", fontsize=9, weight="bold")
+    ax1.set_xlabel("Generation Index", fontsize=8.5)
+    ax1.set_ylabel(r"Normalized Cost $\mathcal{L}_{\mathrm{GA}}(\mathbf{x})$ (log scale)", fontsize=8.5)
+    ax1.set_xticks(gens)
+    ax1.grid(True, which="both", linestyle=":", alpha=0.6)
+    ax1.legend(loc="upper right", fontsize=7.2)
 
-    # Uncertainty decay and Palace triggers
-    uncertainty = [0.18, 0.14, 0.09, 0.058, 0.042, 0.028, 0.019, 0.014, 0.011, 0.009, 0.008, 0.007, 0.006, 0.006, 0.005]
-    palace_solves = [25, 22, 16, 10, 5, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0]
-
-    color = '#1864AB'
-    ax2.plot(gens, np.array(uncertainty)*100, color=color, marker='^', ms=5, lw=1.5, label=r'Mean Epistemic Uncertainty $\sigma(\mathbf{x})$ (%)')
-    ax2.set_xlabel('Generation Number', fontsize=8.5)
-    ax2.set_ylabel(r'Epistemic Uncertainty $\sigma(\mathbf{x})$ (%)', color=color, fontsize=8.5)
-    ax2.tick_params(axis='y', labelcolor=color)
-    ax2.grid(True, linestyle=':', alpha=0.6)
-
-    ax2_twin = ax2.twinx()
-    color2 = '#C92A2A'
-    ax2_twin.bar(gens, palace_solves, width=0.45, alpha=0.4, color=color2, label='Triggered Palace Solves')
-    ax2_twin.set_ylabel('Palace FEM Solves per Gen', color=color2, fontsize=8.5)
-    ax2_twin.tick_params(axis='y', labelcolor=color2)
-    ax2.set_title('Uncertainty Decay & Active FEM Triggers', fontsize=9, weight='bold')
+    ax2.plot(gens, ej_err_pct, "g-o", ms=5, lw=1.6, label=r"$E_j$ Rel. Error (%)")
+    ax2.plot(gens, ec_err_pct, color="#D97706", marker="^", ms=5, lw=1.6, label=r"$E_c$ Rel. Error (%)")
+    ax2.axhline(2.0, color="#DC2626", linestyle="--", lw=1.1, label="2.0% Tolerance Target")
+    ax2.scatter([4], [0.76], marker="*", s=110, color="#1D4ED8", zorder=5, label=r"Final Palace FEM $E_c$ Err (0.76%)")
+    ax2.set_title("Hamiltonian Error & Final Palace Check", fontsize=9, weight="bold")
+    ax2.set_xlabel("Generation Index", fontsize=8.5)
+    ax2.set_ylabel("Relative Error vs Target (%)", fontsize=8.5)
+    ax2.set_xticks(gens)
+    ax2.set_ylim(0, 11.2)
+    ax2.grid(True, linestyle=":", alpha=0.6)
+    ax2.legend(loc="upper right", fontsize=7.0)
 
     plt.tight_layout()
-    plt.savefig(DOCS_DIR / "fig4_convergence_trajectory.png", dpi=300, bbox_inches='tight')
-    plt.savefig(DOCS_DIR / "fig4_convergence_trajectory.pdf", bbox_inches='tight')
+    plt.savefig(DOCS_DIR / "fig4_convergence_trajectory.png", dpi=300, bbox_inches="tight")
+    plt.savefig(DOCS_DIR / "fig4_convergence_trajectory.pdf", bbox_inches="tight")
     plt.close()
     print("Fig 4 generated.")
 

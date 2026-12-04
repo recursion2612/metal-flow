@@ -8,8 +8,8 @@ import os
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-DOCS_DIR = ROOT / "docs"
+ROOT = Path(__file__).resolve().parents[2]
+DOCS_DIR = ROOT / "docs" / "paper"
 
 HTML_PATH = DOCS_DIR / "research_paper.html"
 PDF_PATH = DOCS_DIR / "Accelerated_Quantum_Chip_Optimization_Paper.pdf"

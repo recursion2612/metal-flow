@@ -4,20 +4,39 @@ The `generate_samples.py` script automates parametric exploration of the transmo
 
 ---
 
-## 4-Parameter Design Space
+## 4-Parameter Multi-Type Design Spaces
 
-The pipeline explores four continuous geometric and circuit variables:
+The pipeline explores continuous geometric and circuit variables tailored to the selected `--transmon-type` (`pocket`, `grounded`, `circular`, or `auto` resolved via `--num-connections`):
 
+### 1. Floating Pocket (`pocket`, 4–6 connections)
 | Index | Parameter Key | Description | Range | Unit |
 | :---: | :--- | :--- | :---: | :---: |
 | 0 | `Q1.pad_width` | Transmon capacitor pad width | 300.0 to 600.0 | µm |
 | 1 | `Q1.pad_height` | Transmon capacitor pad height | 20.0 to 80.0 | µm |
-| 2 | `Q1.pad_gap` | Gap between pad and ground pocket | 10.0 to 40.0 | µm |
+| 2 | `Q1.pad_gap` | Gap between pads | 10.0 to 40.0 | µm |
 | 3 | `lj` | Josephson junction linear inductance | 6.0 to 14.0 | nH |
 
-Target Hamiltonian energies derived from simulation:
-- **$E_j$ (Josephson Energy)**: Calculated in MHz from Josephson inductance $L_j$.
-- **$E_c$ (Charging Energy)**: Calculated in MHz from Maxwell self-capacitance $C_\Sigma$.
+### 2. Grounded Xmon (`grounded`, 2–3 connections)
+| Index | Parameter Key | Description | Range | Unit |
+| :---: | :--- | :--- | :---: | :---: |
+| 0 | `Q1.cross_width` | Cross arm metallization width | 15.0 to 35.0 | µm |
+| 1 | `Q1.cross_length` | Cross arm total span length | 100.0 to 240.0 | µm |
+| 2 | `Q1.cross_gap` | Gap from cross arm to ground plane | 12.0 to 36.0 | µm |
+| 3 | `lj` | Josephson junction linear inductance | 6.0 to 14.0 | nH |
+
+### 3. Circular Concentric (`circular`, 0–1 connections)
+| Index | Parameter Key | Description | Range | Unit |
+| :---: | :--- | :--- | :---: | :---: |
+| 0 | `Q1.rad_o` | Outer ring radius | 200.0 to 320.0 | µm |
+| 1 | `Q1.rad_i` | Inner island radius | 70.0 to 130.0 | µm |
+| 2 | `Q1.gap` | Annular gap width | 15.0 to 45.0 | µm |
+| 3 | `lj` | Josephson junction linear inductance | 6.0 to 14.0 | nH |
+
+Target Hamiltonian energies derived from Maxwell capacitance $\mathbf{C}_{\text{Max}}$ and junction inductance $L_j$:
+
+$$
+E_j = \frac{\Phi_0^2}{4\pi^2 L_j h}, \qquad E_c = \frac{e^2}{2 C_\Sigma h}, \qquad C_\Sigma^{\text{float}} = |C_{12}| + \frac{C_{1\Sigma} C_{2\Sigma}}{C_{1\Sigma} + C_{2\Sigma}}, \qquad C_\Sigma^{\text{gnd}} = \max_{i \ge 1} |C_{ii}|
+$$
 
 ---
 
@@ -114,6 +133,10 @@ Transient 3D Paraview field data (`.vtu`) is automatically pruned after capacita
 | Flag | Default | Description |
 | :--- | :---: | :--- |
 | `--output-root` | `training_run` | Destination directory for sample files and partitions. |
+| `--transmon-type` | `auto` | Transmon family: `pocket`, `grounded`, `circular`, or `auto` (selects by `--num-connections`). |
+| `--num-connections` | `4` | Coupler/bus count used when `--transmon-type auto` (`0-1` circular, `2-3` grounded, `4-6` pocket). |
+| `--connections-sweep` | `None` | Comma-separated coupler counts cycled across generated samples (e.g. `1,4,5,6` or `2,3`), recording `num_connections` for coupler-conditioned surrogates. |
+| `--extended-params` | `False` | Sample over the extended 10-parameter design space (`pocket`, `grounded`, or `circular`). |
 | `--samples` | `12` | Total number of parametric samples to generate. |
 | `--seed` | `None` | Random seed for deterministic LHS sampling (omitted = fresh entropy). |
 | `--training-percent` | `70.0` | Percentage allocated to training dataset. |

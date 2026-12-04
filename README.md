@@ -5,10 +5,10 @@
 [![Solver](https://img.shields.io/badge/Solver-AWS%20Palace-FF9900.svg)](https://awslabs.github.io/palace/)
 [![Surrogate](https://img.shields.io/badge/Surrogate-NVIDIA%20PhysicsNeMo-76B900.svg)](https://github.com/NVIDIA/physicsnemo)
 [![CAD](https://img.shields.io/badge/CAD-Qiskit%20Metal-6929C4.svg)](https://qiskit-community.github.io/qiskit-metal/)
-[![Tests](https://img.shields.io/badge/Tests-34%20Passing-brightgreen.svg)](Opt/Quantum_Opt_Pipeline/tests/)
+[![Tests](https://img.shields.io/badge/Tests-47%20Passing-brightgreen.svg)](Opt/Quantum_Opt_Pipeline/tests/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-An open-source active-learning and deep surrogate framework for automated superconducting quantum processor and transmon qubit design optimization. The repository integrates **Qiskit Metal** parameterization, **Gmsh** 3D conformal meshing, **AWS Palace** finite-element (FEM) electromagnetic simulations, an **NVIDIA PhysicsNeMo** graph neural surrogate, a **real-valued Genetic Algorithm (GA)**, and an **inverse cQED design synthesis API**.
+An open-source active-learning and deep surrogate framework for automated superconducting quantum processor and transmon qubit design optimization. The repository integrates **Qiskit Metal** parameterization, **Gmsh** 3D conformal meshing, **AWS Palace** finite-element (FEM) electromagnetic simulations, **NVIDIA PhysicsNeMo** graph neural surrogates (for `pocket`, `grounded` Xmon, and `circular` concentric transmons), a **real-valued Genetic Algorithm (GA)**, an **inverse cQED design synthesis API**, and a **9-qubit non-colliding frequency optimizer**.
 
 ---
 
@@ -16,16 +16,16 @@ An open-source active-learning and deep surrogate framework for automated superc
 
 ```mermaid
 flowchart TD
-    A["Design Space Bounds (4D Hypercube / 10D Graph)"] --> B["Latin Hypercube Sampling (LHS)"]
-    B --> C["Qiskit Metal Layout Construction"]
+    A["Design Space Bounds (4D / 10D Graph + N_c)"] --> B["LHS + Boundary Corner Sampling"]
+    B --> C["Multi-Type Qiskit Metal CAD (Auto: Circular / Xmon / Pocket)"]
     C --> D["Gmsh 3D Mesh Generation (.msh)"]
     D --> E["AWS Palace Finite-Element Solve (MPI)"]
-    E --> F["Maxwell Capacitance Matrix Extraction"]
+    E --> F["Type-Aware Maxwell Capacitance Extraction"]
     F --> G["Stratified 70/10/20 Dataset Partitioning"]
-    G --> H["Train PhysicsNeMo GNN Surrogate (Log-Scale)"]
-    H --> I["Real-Valued Genetic Algorithm (GA)"]
-    I --> J["Synthesized Transmon Geometry"]
-    I -.->|"--use-palace live validation"| E
+    G --> H["Train PhysicsNeMo v3 Surrogate (Analytical Ej + ln C_sigma)"]
+    H --> I["Real-Valued GA + 9-Qubit ZZ/Straddling Solver"]
+    I --> J["Optimal 1-9 Qubit Layout & Detuning Matrix"]
+    I -.->|"--use-palace / --palace-calibrate"| E
 ```
 
 ---
@@ -44,7 +44,7 @@ metal-flow/
 │   │   ├── show_metrics.py      # ASCII performance & cQED metrics report generator
 │   │   ├── pipeline.py          # Python programmatic orchestration API
 │   │   ├── src/                 # Core pipeline CAD, GNN, GA, and Palace modules
-│   │   ├── tests/               # Automated pytest unit and smoke test suite (34 tests)
+│   │   ├── tests/               # Automated pytest unit and smoke test suite (47 tests)
 │   │   └── docs/                # Modular documentation guides and research paper
 │   ├── frequency_optimiser.py   # Fixed-mesh surrogate-assisted Brent optimizer (PCHIP)
 │   └── brentMinimizer.py        # Core 1D Brent root-finding minimization routines
@@ -70,9 +70,13 @@ Explore the comprehensive operational manuals, mathematical derivations, and ref
 
 | Document | Topic | Description |
 | :--- | :--- | :--- |
-| **[Pipeline Guide](Opt/Quantum_Opt_Pipeline/README.md)** | Master Overview | Complete pipeline manual, parameter search bounds, and CLI cheatsheet. |
+| **[Quick Start Guide](QUICKSTART.md)** | 5-Minute Setup & Run | End-to-end quickstart for single-qubit auto-routing, `v3` training, and 9-qubit synthesis. |
+| **[Pipeline Guide](Opt/Quantum_Opt_Pipeline/README.md)** | Master Overview | Complete pipeline manual, multi-type transmon bounds, and CLI cheatsheet. |
 | **[Documentation Hub](Opt/Quantum_Opt_Pipeline/docs/README.md)** | Topic Portal | Central documentation index and rapid navigation hub. |
+| **[Technical Report (PDF)](Opt/Quantum_Opt_Pipeline/docs/Quantum_Opt_Pipeline_Report.pdf)** | Full Results & Theory | 5–8 page report covering Pocket, Grounded, Circular models and 9-qubit optimization. |
+| **[Presentation Deck (PPTX)](Opt/Quantum_Opt_Pipeline/docs/Quantum_Opt_Pipeline_Presentation.pptx)** | Slide Deck | 12–15 slide widescreen presentation on procedures, PhysicsNeMo, and 9-qubit results. |
 | **[Validation & Benchmark Report](Opt/Quantum_Opt_Pipeline/VALIDATION_REPORT.md)** | Accuracy & FEM Solves | 400-sample pass metrics ($100\%$ $E_j$, $96.2\%$ $E_c$ accuracy) and live 3D Palace validation on unseen chips. |
+| **[Test & Benchmark Report](Opt/Quantum_Opt_Pipeline/docs/TEST_REPORT.md)** | Full Test & Verification | 47 automated tests, strict $\le 1\% / \le 2\% / \le 5\%$ holdout & generalization audit across 1,240 FEM runs (`Pocket 1,000`: $0.93\%$ mean / $3.34\%$ max err, $R^2=0.9971$), single-solve Palace $L_j$ calibration, and 2-qubit patch crosstalk. |
 | **[Quick Start Tutorial](Opt/Quantum_Opt_Pipeline/docs/quickstart.md)** | Step-by-Step | Complete end-to-end tutorial with detailed expectations, outputs, and logs at each phase. |
 | **[Environment Setup](Opt/Quantum_Opt_Pipeline/docs/setup.md)** | Dependencies & Docker | Containerized Docker execution, native virtual environment, and lean profile. |
 | **[MPI Resource Policy](Opt/Quantum_Opt_Pipeline/docs/mpi_policy.md)** | Parallel Execution | Automated $\lceil 0.90 \times \text{cores} \rceil$ allocation preserving 10% for OS background tasks. |
@@ -81,7 +85,7 @@ Explore the comprehensive operational manuals, mathematical derivations, and ref
 | **[Genetic Optimization](Opt/Quantum_Opt_Pipeline/docs/optimization.md)** | Design Search | Real-valued GA operators, objective cost function, inverse design, and Palace verification. |
 | **[Troubleshooting Guide](Opt/Quantum_Opt_Pipeline/docs/troubleshooting.md)** | Diagnostics & FAQ | Resolutions for missing libraries, solver convergence, and runtime memory optimization. |
 | **[Research Roadmap](Opt/Quantum_Opt_Pipeline/docs/roadmap.md)** | Future Architecture | 3D unstructured mesh GNNs with Gmsh tetrahedral cell adjacency and PINN PDE loss terms. |
-| **[Research Paper](Opt/Quantum_Opt_Pipeline/docs/RESEARCH_PAPER.md)** | Academic Publication | Full paper on accelerated transmon optimization via physics-informed active learning. |
+| **[Research Paper](Opt/Quantum_Opt_Pipeline/docs/paper/RESEARCH_PAPER.md)** | Academic Publication | Full paper on accelerated transmon optimization via physics-informed active learning. |
 
 ### 🎛️ Resonator Frequency Optimizer (`Opt/frequency_optimiser.py`)
 
@@ -101,6 +105,8 @@ Explore the comprehensive operational manuals, mathematical derivations, and ref
 ---
 
 ## Quick Start Guide
+
+For a dedicated walkthrough, see **[QUICKSTART.md](QUICKSTART.md)** or **[Opt/Quantum_Opt_Pipeline/docs/quickstart.md](Opt/Quantum_Opt_Pipeline/docs/quickstart.md)**.
 
 ### 1. Environment Setup
 
@@ -171,8 +177,7 @@ python Opt/Quantum_Opt_Pipeline/optimize.py \
     --coupling-g "15 MHz" \
     --selection-t1 ">100us" \
     --selection-ratio ">50, <100" \
-    --include-readout-pad \
-    --show-metrics
+    --include-readout-pad
 ```
 * Evaluates 100 candidates per generation with real-time surrogate inference (~200 ms).
 * By default (`--use-palace`), generation elites and the final winner are validated with AWS Palace 3D FEM.
@@ -183,7 +188,7 @@ python Opt/Quantum_Opt_Pipeline/optimize.py \
 ```bash
 python -m pytest Opt/Quantum_Opt_Pipeline/tests -q
 ```
-* Executes 34 automated unit and smoke tests covering inverse design inversion, multi-terminal capacitance extraction, Qiskit Metal LOM parity, genetic operators, variable early stopping, and zero hardcoded path assertions.
+* Executes **47 automated tests** covering inverse design inversion, `v3` analytical $E_j$ + coupler-conditioned $C_\Sigma$ surrogates, 10-node graph extensions, 9-qubit $ZZ$-aware non-colliding synthesis, Palace $L_j$ calibration, patch crosstalk extraction, active learning, MPI bounds, and zero hardcoded paths.
 
 ---
 

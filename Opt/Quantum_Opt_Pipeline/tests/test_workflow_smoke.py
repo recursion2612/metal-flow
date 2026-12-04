@@ -89,8 +89,8 @@ def test_pipeline_palace_simulation_every_generation(tmp_path):
         palace_elites=1,
     )
 
-    # Fake evaluator must be called across all 3 generations
-    assert len(calls) == 3
+    # Fake evaluator must be called across all 3 generations (plus final verification if winner changed)
+    assert 3 <= len(calls) <= 4
     assert calls[0][0] == "gen_00_elite_00"
     assert calls[1][0] == "gen_01_elite_00"
     assert calls[2][0] == "gen_02_elite_00"

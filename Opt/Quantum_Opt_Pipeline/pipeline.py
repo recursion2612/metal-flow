@@ -15,7 +15,11 @@ from src.palace import (
 )
 from src.surrogate import PhysicsNeMoSurrogate, find_sample_logs
 from src.genetic_algorithm import compute_cost, produce_next_generation
-from src.cad import SqdmetalCapacitanceRunner
+from src.cad import (
+    SqdmetalCapacitanceRunner,
+    get_transmon_param_spec,
+    resolve_transmon_type,
+)
 
 
 DEFAULT_PARAM_NAMES = [
@@ -81,15 +85,26 @@ def run_pipeline(
     param_names: list[str] | None = None,
     bounds: np.ndarray | None = None,
     extended_params: bool = False,
+    transmon_type: str = "pocket",
+    num_connections: int | None = None,
 ):
     # -------------------------------------------------------------------------
-    # 1. Parameter Names & Boundary Limits
+    # 1. Transmon Type Resolution, Parameter Names & Boundary Limits
     # -------------------------------------------------------------------------
-    if param_names is None:
-        param_names = list(EXTENDED_PARAM_NAMES if extended_params else DEFAULT_PARAM_NAMES)
+    resolved_type = resolve_transmon_type(
+        transmon_type=transmon_type,
+        num_connections=num_connections,
+        include_readout_pad=bool(num_connections and num_connections > 0),
+    )
 
-    if bounds is None:
-        bounds = np.array(EXTENDED_BOUNDS if extended_params else DEFAULT_BOUNDS)
+    if param_names is None or bounds is None:
+        default_names, default_bounds = get_transmon_param_spec(
+            resolved_type, extended_params=extended_params
+        )
+        if param_names is None:
+            param_names = default_names
+        if bounds is None:
+            bounds = default_bounds
 
     uncertainty_threshold = 1.5
     mutation_rate = 1.0 / len(bounds)
@@ -127,6 +142,7 @@ def run_pipeline(
         output_root=str(palace_root),
         palace_bin=palace_bin,
         n_procs=palace_mpi_procs,
+        transmon_type=resolved_type,
     )
 
     # -------------------------------------------------------------------------
@@ -136,24 +152,33 @@ def run_pipeline(
         bounds[:, 0], bounds[:, 1], size=(pop_size, len(bounds))
     )
 
-    # Resolve trained checkpoint path
+    # Resolve trained checkpoint path (type-aware)
     resolved_checkpoint: Path | None = None
     if model_checkpoint and Path(model_checkpoint).exists():
         resolved_checkpoint = Path(model_checkpoint)
     else:
-        candidate_checkpoints = [
-            training_root / "checkpoints/nemo_surrogate.mdlus",
-            Path("training_data/checkpoints/nemo_surrogate.mdlus"),
-            Path("training_run/training_data/checkpoints/nemo_surrogate.mdlus"),
-            Path("results/training_run/training_data/checkpoints/nemo_surrogate.mdlus"),
-        ]
+        if resolved_type == "pocket":
+            candidate_checkpoints = [
+                training_root / "checkpoints/nemo_surrogate.mdlus",
+                Path("training_data/checkpoints/nemo_surrogate.mdlus"),
+                Path("training_run/training_data/checkpoints/nemo_surrogate.mdlus"),
+                Path("results/training_run/training_data/checkpoints/nemo_surrogate.mdlus"),
+                Path("run_400/training_data/checkpoints/nemo_surrogate.mdlus"),
+            ]
+        else:
+            candidate_checkpoints = [
+                training_root / "checkpoints/nemo_surrogate.mdlus",
+                Path(f"training_run_{resolved_type}/training_data/checkpoints/nemo_surrogate.mdlus"),
+                Path(f"training_data/{resolved_type}/checkpoints/nemo_surrogate.mdlus"),
+                Path(f"checkpoints/{resolved_type}/nemo_surrogate.mdlus"),
+            ]
         for cand in candidate_checkpoints:
             if cand.exists():
                 resolved_checkpoint = cand
                 break
 
-    # If still not found, check if results500.zip exists and can be unpacked
-    if resolved_checkpoint is None and Path("results500.zip").exists():
+    # If still not found (pocket only), check if results500.zip exists and can be unpacked
+    if resolved_type == "pocket" and resolved_checkpoint is None and Path("results500.zip").exists():
         import zipfile
         try:
             with zipfile.ZipFile("results500.zip", "r") as zf:
@@ -198,14 +223,23 @@ def run_pipeline(
                 cand_dir / "active_learning_log.csv",
                 cand_dir / "train_samples.csv",
             ])
-        candidate_logs.extend([
-            training_root / "active_learning_log.csv",
-            Path("training_data/active_learning_log.csv"),
-            Path("training_data/train_samples.csv"),
-            Path("training_run/training_data/active_learning_log.csv"),
-            Path("training_run/training_data/train_samples.csv"),
-            Path("results/training_run/training_data/active_learning_log.csv"),
-        ])
+        if resolved_type == "pocket":
+            candidate_logs.extend([
+                training_root / "active_learning_log.csv",
+                Path("training_data/active_learning_log.csv"),
+                Path("training_data/train_samples.csv"),
+                Path("training_run/training_data/active_learning_log.csv"),
+                Path("training_run/training_data/train_samples.csv"),
+                Path("results/training_run/training_data/active_learning_log.csv"),
+                Path("run_400/training_data/train_samples.csv"),
+            ])
+        else:
+            candidate_logs.extend([
+                training_root / "active_learning_log.csv",
+                Path(f"training_run_{resolved_type}/training_data/train_samples.csv"),
+                Path(f"training_run_{resolved_type}/training_data/active_learning_log.csv"),
+                Path(f"training_data/{resolved_type}/active_learning_log.csv"),
+            ])
         for cand_log in candidate_logs:
             if cand_log.exists():
                 resolved_data_log = cand_log
@@ -213,11 +247,19 @@ def run_pipeline(
 
     data_log_path = str(resolved_data_log) if resolved_data_log else (model_data_log or str(training_root / "active_learning_log.csv"))
 
+    effective_conns = (
+        int(num_connections)
+        if num_connections is not None
+        else (1 if resolved_type in ("pocket", "circular") else 2)
+    )
     surrogate = PhysicsNeMoSurrogate(
         n_features=len(bounds),
         data_log_path=data_log_path,
         checkpoint_path=checkpoint_path,
+        transmon_type=resolved_type,
+        default_num_connections=effective_conns,
     )
+    surrogate.default_num_connections = effective_conns
     if not surrogate.is_trained:
         print(
             "WARNING: optimization is running in inference-only mode with a frozen "
@@ -233,6 +275,7 @@ def run_pipeline(
 
     print("=" * 75)
     print("STARTING QUANTUM CHIP OPTIMIZATION")
+    print(f"Transmon Type     : {resolved_type} (connections={num_connections})")
     print(f"Palace Executable : {palace_bin}")
     print(f"Palace Simulation : {'Enabled (best candidates & final design)' if use_palace else 'Disabled (surrogate only)'}")
     print(f"Components Bound  : {param_names}")
@@ -241,10 +284,13 @@ def run_pipeline(
     generation_data_dir = output_root / "generation_data"
     generation_data_dir.mkdir(parents=True, exist_ok=True)
 
-    # Cache simulation results to avoid re-evaluating identical geometries
+    # Cache simulation results (matching coupler connection degree) to avoid stale hits
     sim_cache: dict[tuple[float, ...], tuple[float, float]] = {}
     if surrogate.X_train.size:
-        for x_meas, y_meas in zip(surrogate.X_train, surrogate.Y_train):
+        has_conns = len(surrogate.connections_train) == len(surrogate.X_train)
+        for idx_meas, (x_meas, y_meas) in enumerate(zip(surrogate.X_train, surrogate.Y_train)):
+            if has_conns and int(round(surrogate.connections_train[idx_meas])) != effective_conns:
+                continue
             sim_cache[tuple(np.round(x_meas, 6))] = (float(y_meas[0]), float(y_meas[1]))
 
     def _eval_candidate_with_palace(candidate: np.ndarray, run_name: str) -> tuple[float, float]:
@@ -422,6 +468,8 @@ def run_pipeline(
     best_ec_err = abs(best_ec_mhz - ec_target) / ec_target
 
     result = {
+        "transmon_type": resolved_type,
+        "num_connections": num_connections,
         "best_parameters": dict(zip(param_names, [float(value) for value in best_candidate])),
         "best_metrics_mhz": {"Ej": float(best_ej_mhz), "Ec": float(best_ec_mhz)},
         "predicted_metrics_mhz": {
@@ -519,6 +567,8 @@ def optimize_design(
     target_tolerance: float = 0.05,
     use_palace: bool = False,
     include_readout_pad: bool = True,
+    transmon_type: str = "pocket",
+    num_connections: int | None = None,
     **kwargs,
 ):
     """
@@ -569,9 +619,19 @@ def optimize_design(
           f"Ratio in [{sel['min_ratio']:.1f}, {sel['max_ratio']:.1f}]")
     print("=" * 75)
 
+    resolved_type = resolve_transmon_type(
+        transmon_type=transmon_type,
+        num_connections=num_connections,
+        include_readout_pad=include_readout_pad,
+    )
+
     # 3. Create transmon design if not provided
     if design is None:
-        design = create_transmon_design(include_readout_pad=include_readout_pad)
+        design = create_transmon_design(
+            include_readout_pad=include_readout_pad,
+            transmon_type=resolved_type,
+            num_connections=num_connections,
+        )
 
     # 4. Run optimization pipeline
     inverse_meta = {
@@ -591,6 +651,8 @@ def optimize_design(
         max_ratio=sel["max_ratio"],
         inverse_meta=inverse_meta,
         use_palace=use_palace,
+        transmon_type=resolved_type,
+        num_connections=num_connections,
         **kwargs,
     )
 

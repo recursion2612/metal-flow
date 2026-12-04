@@ -12,7 +12,12 @@ import sys
 import numpy as np
 import pandas as pd
 
-from src.cad import SqdmetalCapacitanceRunner, create_transmon_design
+from src.cad import (
+    SqdmetalCapacitanceRunner,
+    create_transmon_design,
+    get_transmon_param_spec,
+    resolve_transmon_type,
+)
 from src.surrogate import PhysicsNeMoSurrogate, find_sample_logs
 from src.palace import (
     DEFAULT_PALACE_PATH,
@@ -92,12 +97,11 @@ def write_sample_splits(
     assignments: np.ndarray,
 ) -> None:
     """Write a manifest and separate CSV for each generated sample split."""
-    frame = np.loadtxt(data_log, delimiter=",", skiprows=1)
-    frame = np.atleast_2d(frame)
-    columns = [f"param_{i}" for i in range(frame.shape[1] - 2)] + ["Ej_MHz", "Ec_MHz"]
-    measured = pd.DataFrame(frame, columns=columns)
+    measured = pd.read_csv(data_log)
     if len(measured) != len(assignments):
         raise RuntimeError("sample split count does not match measured data")
+    if "split" in measured.columns:
+        measured = measured.drop(columns=["split"])
     measured.insert(0, "split", assignments)
     split_root = output_root / "training_data"
     split_root.mkdir(parents=True, exist_ok=True)
@@ -167,6 +171,30 @@ def main() -> None:
         action="store_true",
         help="Keep Palace Paraview and diagnostic image files",
     )
+    parser.add_argument(
+        "--transmon-type",
+        choices=["auto", "pocket", "grounded", "circular"],
+        default="pocket",
+        help="Transmon qubit geometry type ('auto' selects from --num-connections)",
+    )
+    parser.add_argument(
+        "--num-connections",
+        type=int,
+        default=None,
+        help="Number of resonator/bus connections (used for auto transmon selection & pad layout)",
+    )
+    parser.add_argument(
+        "--connections-sweep",
+        type=str,
+        default=None,
+        help="Comma-separated connection counts to sweep across samples (e.g. '1,4,5,6' or '2,3')",
+    )
+    parser.add_argument(
+        "--extended-params",
+        action="store_true",
+        default=False,
+        help="Sample over the extended 10-parameter design space for the resolved transmon type",
+    )
     parser.add_argument("--mpi-procs", type=int, default=default_mpi_procs())
     parser.add_argument("--palace-bin", default=DEFAULT_PALACE_PATH)
     args = parser.parse_args()
@@ -182,20 +210,45 @@ def main() -> None:
             "(90% of logical CPUs, rounded up)"
         )
 
+    conn_sweep = (
+        [int(c.strip()) for c in args.connections_sweep.split(",") if c.strip()]
+        if args.connections_sweep
+        else None
+    )
+    resolved_type = resolve_transmon_type(
+        transmon_type=args.transmon_type,
+        num_connections=args.num_connections if args.num_connections is not None else (conn_sweep[0] if conn_sweep else None),
+        include_readout_pad=bool(args.num_connections and args.num_connections > 0) or bool(conn_sweep),
+    )
+    param_names, active_bounds = get_transmon_param_spec(
+        resolved_type, extended_params=args.extended_params
+    )
+    print(f"Transmon type: {resolved_type} (connections={args.num_connections}, sweep={conn_sweep})")
+    print(f"Parameter keys: {param_names}")
+
     output_root = Path(args.output_root)
     data_log = output_root / "training_data" / "active_learning_log.csv"
     checkpoint = output_root / "training_data" / "checkpoints" / "nemo_surrogate.mdlus"
+    store_conns = bool(conn_sweep) or (args.num_connections is not None and len(conn_sweep or []) != 1 and args.num_connections > 1)
     surrogate = PhysicsNeMoSurrogate(
-        n_features=4,
+        n_features=len(active_bounds),
         data_log_path=str(data_log),
         checkpoint_path=str(checkpoint),
+        transmon_type=resolved_type,
+        default_num_connections=args.num_connections,
+        store_connections=store_conns,
     )
 
     # Check for and load older samples if requested or auto-discovered
     old_sources = list(args.include_old_samples)
     if args.auto_check_old_samples:
+        type_roots = (
+            [Path("results"), Path("training_run"), Path("data"), Path(".")]
+            if resolved_type == "pocket"
+            else [Path(f"training_run_{resolved_type}"), Path("data") / resolved_type]
+        )
         discovered = find_sample_logs(
-            search_roots=[Path("results"), Path("training_run"), Path("data"), Path(".")],
+            search_roots=type_roots,
             exclude_paths=[data_log] + [Path(p) for p in old_sources],
         )
         if discovered:
@@ -209,12 +262,24 @@ def main() -> None:
     if len(surrogate.X_train) > 0:
         print(f"Existing samples in pool: {len(surrogate.X_train)} samples")
 
-    design = create_transmon_design()
+    design_cache: dict[int, Any] = {}
+
+    def _get_design(n_c: int | None):
+        key = -1 if n_c is None else int(n_c)
+        if key not in design_cache:
+            design_cache[key] = create_transmon_design(
+                transmon_type=resolved_type,
+                num_connections=n_c,
+                include_readout_pad=(n_c is None or n_c > 0),
+            )
+        return design_cache[key]
+
     evaluator = SqdmetalCapacitanceRunner(
         output_root=str(output_root / "data" / "palace_runs"),
         palace_bin=args.palace_bin,
         n_procs=args.mpi_procs,
         retain_visualization=args.keep_visualization,
+        transmon_type=resolved_type,
     )
 
     # Determine safe starting index for new Palace simulation directories
@@ -234,9 +299,9 @@ def main() -> None:
         seed = int(np.random.SeedSequence().generate_state(1)[0])
     rng = np.random.default_rng(seed)
     print(f"Sampling seed: {seed}")
-    samples = latin_hypercube_samples(rng, BOUNDS, args.samples)
+    samples = latin_hypercube_samples(rng, active_bounds, args.samples)
     if args.include_boundary_points:
-        corners = boundary_samples(BOUNDS)
+        corners = boundary_samples(active_bounds)
         if len(samples) < len(corners):
             parser.error("--samples must be at least 16 with boundary points enabled")
         samples[:len(corners)] = corners
@@ -246,20 +311,31 @@ def main() -> None:
         subsample_indices = np.round(np.linspace(0, len(surrogate.X_train) - 1, args.samples)).astype(int)
         surrogate.X_train = surrogate.X_train[subsample_indices]
         surrogate.Y_train = surrogate.Y_train[subsample_indices]
+        if len(surrogate.connections_train) >= len(subsample_indices):
+            surrogate.connections_train = surrogate.connections_train[subsample_indices]
         print(f"Sample pool subsampled: {len(surrogate.X_train)} verified Palace samples ready.")
     else:
         for index, sample in enumerate(samples):
+            sample_conn = (
+                conn_sweep[index % len(conn_sweep)]
+                if conn_sweep
+                else args.num_connections
+            )
+            eff_conn = int(sample_conn if sample_conn is not None else surrogate.default_num_connections)
             reused = False
             if args.reuse_existing_samples and surrogate.X_train.size:
-                bounds_range = BOUNDS[:, 1] - BOUNDS[:, 0]
-                norm_existing = (surrogate.X_train - BOUNDS[:, 0]) / bounds_range
-                norm_cand = (sample - BOUNDS[:, 0]) / bounds_range
+                bounds_range = active_bounds[:, 1] - active_bounds[:, 0]
+                norm_existing = (surrogate.X_train - active_bounds[:, 0]) / bounds_range
+                norm_cand = (sample - active_bounds[:, 0]) / bounds_range
                 dists = np.max(np.abs(norm_existing - norm_cand), axis=1)
+                if len(surrogate.connections_train) == len(surrogate.X_train):
+                    conn_mismatch = np.round(surrogate.connections_train) != eff_conn
+                    dists = np.where(conn_mismatch, np.inf, dists)
                 closest_idx = int(np.argmin(dists))
                 if dists[closest_idx] < 1e-3:
                     ej_mhz, ec_mhz = surrogate.Y_train[closest_idx]
                     print(
-                        f"Sample {index + 1}/{args.samples} (REUSED): "
+                        f"Sample {index + 1}/{args.samples} (REUSED, conns={eff_conn}): "
                         f"Ej={ej_mhz:.3f} MHz, Ec={ec_mhz:.3f} MHz (matched sample #{closest_idx})"
                     )
                     reused = True
@@ -267,16 +343,19 @@ def main() -> None:
             if not reused:
                 run_name = f"sample_{next_sample_index:04d}"
                 next_sample_index += 1
-                update_qiskit_geometry(design, sample, PARAM_NAMES)
-                ej_sim, ec_sim = evaluator.evaluate(design, sample, run_name)
-                surrogate.log_and_append_sample(sample, [float(ej_sim), float(ec_sim)])
+                cur_design = _get_design(sample_conn)
+                update_qiskit_geometry(cur_design, sample, param_names)
+                ej_sim, ec_sim = evaluator.evaluate(cur_design, sample, run_name)
+                surrogate.log_and_append_sample(
+                    sample, [float(ej_sim), float(ec_sim)], num_connections=eff_conn
+                )
                 print(
-                    f"Sample {index + 1}/{args.samples} (SIMULATED): "
+                    f"Sample {index + 1}/{args.samples} (SIMULATED, conns={eff_conn}): "
                     f"Ej={float(ej_sim):.3f} MHz, Ec={float(ec_sim):.3f} MHz"
                 )
 
     # Consolidate and deduplicate all active training data to disk
-    surrogate.save_training_data(data_log)
+    surrogate.save_training_data(data_log, include_connections=store_conns or surrogate._has_connection_column)
     total_samples = len(surrogate.X_train)
     print(f"Training data: {data_log}")
     print(f"Total samples available: {total_samples}")
@@ -302,6 +381,9 @@ def main() -> None:
         "test_percent": args.test_percent,
         "mpi_procs": args.mpi_procs,
         "palace_bin": args.palace_bin,
+        "transmon_type": resolved_type,
+        "num_connections": args.num_connections,
+        "param_names": param_names,
         "retain_visualization": args.keep_visualization,
         "include_boundary_points": args.include_boundary_points,
         "git_revision": subprocess.run(

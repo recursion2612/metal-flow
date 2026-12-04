@@ -5,6 +5,7 @@ import argparse
 from pathlib import Path
 import json
 
+from src.cad import normalize_transmon_type
 from src.surrogate import PhysicsNeMoSurrogate, random_seed, find_sample_logs
 
 
@@ -71,6 +72,24 @@ def main() -> None:
     )
     parser.add_argument("--test-log", help="Independent CSV used only for final testing")
     parser.add_argument("--test-output", help="Optional JSON path for the independent test report")
+    parser.add_argument(
+        "--transmon-type",
+        choices=["pocket", "grounded", "circular"],
+        default="pocket",
+        help="Transmon qubit geometry type for checkpoint tagging and data isolation (default: pocket)",
+    )
+    parser.add_argument(
+        "--prediction-mode",
+        choices=["capacitance", "direct"],
+        default="capacitance",
+        help="Surrogate target formulation: analytical Ej + C_sigma ('capacitance') or direct ('direct')",
+    )
+    parser.add_argument(
+        "--n-features",
+        type=int,
+        default=4,
+        help="Number of input design parameters per sample (4 standard or 10 extended)",
+    )
     args = parser.parse_args()
     if (args.ej_threshold_mhz is None) != (args.ec_threshold_mhz is None):
         parser.error("--ej-threshold-mhz and --ec-threshold-mhz must be provided together")
@@ -80,13 +99,16 @@ def main() -> None:
         evaluation_seed = random_seed()
     print(f"Evaluation seed: {evaluation_seed}")
 
+    resolved_type = normalize_transmon_type(args.transmon_type)
     data_logs = [Path(p) for p in args.data_log]
     primary_log = data_logs[0]
 
     surrogate = PhysicsNeMoSurrogate(
-        n_features=4,
+        n_features=args.n_features,
         data_log_path=str(primary_log),
         checkpoint_path=args.checkpoint,
+        transmon_type=resolved_type,
+        prediction_mode=args.prediction_mode,
     )
 
     old_sample_sources = list(args.include_old_samples)
@@ -94,8 +116,13 @@ def main() -> None:
         old_sample_sources.extend(data_logs[1:])
 
     if args.auto_check_old_samples:
+        type_roots = (
+            [Path("results"), Path("training_run"), Path("data"), Path(".")]
+            if resolved_type == "pocket"
+            else [Path(f"training_run_{resolved_type}"), Path("data") / resolved_type]
+        )
         discovered = find_sample_logs(
-            search_roots=[Path("results"), Path("training_run"), Path("data"), Path(".")],
+            search_roots=type_roots,
             exclude_paths=[primary_log] + [Path(p) for p in old_sample_sources],
         )
         if discovered:

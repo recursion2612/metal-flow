@@ -1,25 +1,29 @@
 # Next Version Roadmap
 
 This document records the next-generation improvements for the quantum
-optimization pipeline. The current implementation is a custom
-PhysicsNeMo-backed surrogate that consumes four scalar design parameters and
-predicts `Ej` and `Ec`. The next version should add physics and mesh information
-only where it improves measurable generalization.
+optimization pipeline following the completion of the `capacitance_c_sigma_v3`
+architecture (coupler-degree conditioning, analytical $E_j(L_j)$, $ZZ$/straddling
+spectral allocation, single-solve Palace $L_j$ calibration, and 2-qubit planar
+patch crosstalk verification). The next version should add 3D volumetric mesh and
+field-level information only where it improves measurable generalization.
 
 ## Current Boundary
 
-The production pipeline currently supports two operational graph modalities:
+The production pipeline currently supports two operational parameter graph modalities
+across all three transmon families (`pocket`, `grounded` Xmon, and `circular`):
 
-1. **4-Node Transmon Graph (Standard Mode)**:
+1. **4-Node / Coupler-Conditioned Transmon Graph (Standard `v3` Mode)**:
    ```text
-   [Q1.pad_width, Q1.pad_height, Q1.pad_gap, lj]
+   Pocket:   [Q1.pad_width,   Q1.pad_height,  Q1.pad_gap,   num_connections] (+ analytical lj -> Ej)
+   Grounded: [Q1.cross_width, Q1.cross_length, Q1.cross_gap, num_connections] (+ analytical lj -> Ej)
+   Circular: [Q1.rad_o,       Q1.rad_i,       Q1.gap,       num_connections] (+ analytical lj -> Ej)
    ```
-2. **10-Node Physical Electromagnetic Graph (`--extended-params` Mode)**:
-   Connects transmon pads, pocket boundary margins, readout coupler geometry, and dielectric substrate thickness into a bidirectional spatial adjacency graph.
+2. **Extended 10-Parameter EM Graph (`--extended-params` Mode, 11 Nodes with $N_c$)**:
+   Connects transmon pads/cross/rings, pocket boundary margins, readout coupler/claw geometry, and dielectric substrate thickness into a dense bidirectional interaction graph across all three types.
 
-Both modes execute a `MeshGraphNet`-style message-passing neural network inheriting from `physicsnemo.Module` with MC-Dropout and log-scale physics transforms. AWS Palace finite-element simulation serves as the source of ground-truth Maxwell capacitance data.
+Both modes execute a `MeshGraphNet`-style message-passing neural network inheriting from `physicsnemo.Module` with MC-Dropout uncertainty estimation and coupler-degree conditioning (`num_connections` $\in \{1 \dots 6\}$). AWS Palace finite-element simulation serves as ground-truth Maxwell capacitance data, complemented by 2-qubit planar patch FEM verification (`verify_coupled_patch_palace`) and active learning (`active_learning_step`).
 
-While the 10-node graph captures macroscopic component proximity and fringe-field couplings, it operates at the component parameter level rather than on the underlying 3D volumetric mesh elements.
+While the component-parameter graph captures macroscopic pad dimensions, coupler loading, and fringe-field scaling down to `< 1.6%` error on 9-qubit hardware topologies, it still relies on hand-crafted geometric descriptors rather than unstructured 3D volumetric mesh elements.
 
 ## Target Architecture
 
